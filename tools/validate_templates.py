@@ -71,8 +71,8 @@ def load_module(name: str, path: Path):
 def pdf_text(path: Path) -> str | None:
     """Extract PDF text with whichever reader is available, else None."""
     try:
-        import fitz  # PyMuPDF
-        doc = fitz.open(path)
+        import pymupdf
+        doc = pymupdf.open(path)
         return "\n".join(page.get_text() or "" for page in doc)
     except Exception:
         pass
@@ -88,6 +88,22 @@ def pdf_text(path: Path) -> str | None:
         return "\n".join(page.extract_text() or "" for page in reader.pages)
     except Exception:
         return None
+
+
+def pdf_metadata(path: Path) -> dict:
+    """Return lower-cased PDF metadata keys with whichever reader is available."""
+    try:
+        import pymupdf
+        doc = pymupdf.open(path)
+        return {str(k).lower(): (v or "") for k, v in (doc.metadata or {}).items()}
+    except Exception:
+        pass
+    try:
+        from pypdf import PdfReader
+        reader = PdfReader(str(path))
+        return {str(k).lower().lstrip("/"): str(v or "") for k, v in (reader.metadata or {}).items()}
+    except Exception:
+        return {}
 
 
 def main() -> int:
@@ -175,7 +191,8 @@ def main() -> int:
                 "answer": "B. Ten <exactly>",
             }]
             try:
-                exam_qa.generate_exam_pdf(filename=str(out), questions=questions)
+                result_path = exam_qa.generate_exam_pdf(filename=str(out), questions=questions)
+                check("smoke exam-qa: returns output path", Path(result_path) == out)
                 text = pdf_text(out)
                 if text is None:
                     check("smoke exam-qa: PDF written (no text reader available)",
@@ -184,8 +201,78 @@ def main() -> int:
                     check("smoke exam-qa: peso sign renders", "₱" in text)
                     check("smoke exam-qa: hostile text survives", "Five & six" in text)
                     check("smoke exam-qa: no replacement chars", "\ufffd" not in text)
+                    check("smoke exam-qa: page footer", "Page 1 of 1" in text)
+                    check("smoke exam-qa: answer kept with question",
+                          "Correct Answer: B. Ten <exactly>" in text)
+                exam_meta = pdf_metadata(out)
+                check("smoke exam-qa: PDF title metadata",
+                      bool(exam_meta.get("title")) and exam_meta.get("title") != "(anonymous)")
             except Exception as exc:  # noqa: BLE001
                 check("smoke exam-qa", False, f"{type(exc).__name__}: {exc}")
+
+            try:
+                exam_qa.generate_exam_pdf(
+                    filename=str(tmp_path / "exam_qa_bad.pdf"),
+                    questions=[{
+                        "number": 1,
+                        "question": "Bad answer test",
+                        "options": ["A. One", "B. Two"],
+                        "answer": "C. Three",
+                    }],
+                )
+                check("exam-qa: rejects answer not in options", False, "no ValueError raised")
+            except ValueError:
+                check("exam-qa: rejects answer not in options", True)
+            except Exception as exc:  # noqa: BLE001
+                check("exam-qa: rejects answer not in options", False,
+                      f"raised {type(exc).__name__} instead of ValueError")
+
+            out_sections = tmp_path / "exam_qa_sections.pdf"
+            sectioned = [
+                {"number": 1, "section": "PRELIMS", "question": "Alpha <stem> & more",
+                 "options": ["A. One", "B. Two", "C. Three", "D. Four"], "answer": "A. One"},
+                {"number": 2, "section": "PRELIMS", "question": "Beta stem",
+                 "options": ["A. One", "B. Two", "C. Three", "D. Four"], "answer": "D. Four"},
+                {"number": 1, "section": "MIDTERM", "question": "Gamma stem",
+                 "options": ["A. One", "B. Two", "C. Three", "D. Four"], "answer": "C. Three"},
+            ]
+            section_meta = {
+                "subject": "Smoke Subject & <Test>", "year_level": "2nd Year",
+                "term": "1st Term", "type": "PRELIMS • MIDTERM",
+                "handouts": "01 Handout 1, 02 Handout 1",
+            }
+            try:
+                exam_qa.generate_exam_pdf(filename=str(out_sections), questions=sectioned, meta=section_meta)
+                text_sections = pdf_text(out_sections)
+                if text_sections is not None:
+                    check("smoke exam-qa sections: headings render",
+                          "PRELIMS" in text_sections and "MIDTERM" in text_sections)
+                    check("smoke exam-qa sections: metadata renders",
+                          "Smoke Subject & <Test>" in text_sections
+                          and "PRELIMS • MIDTERM" in text_sections)
+                    check("smoke exam-qa sections: no replacement chars", "\ufffd" not in text_sections)
+                sections_meta = pdf_metadata(out_sections)
+                check("smoke exam-qa sections: title metadata",
+                      "Smoke Subject & <Test>" in sections_meta.get("title", ""))
+            except Exception as exc:  # noqa: BLE001
+                check("smoke exam-qa sections", False, f"{type(exc).__name__}: {exc}")
+
+            payload_path = tmp_path / "exam_qa_payload.json"
+            payload_path.write_text(json.dumps({
+                "meta": section_meta,
+                "sections": [{"title": "PRELIMS", "questions": sectioned[:2]}],
+            }), encoding="utf-8")
+            try:
+                payload_meta, payload_questions = exam_qa.load_payload(payload_path)
+                check("exam-qa: JSON payload sections flatten",
+                      len(payload_questions) == 2
+                      and payload_questions[0].get("section") == "PRELIMS"
+                      and payload_meta.get("subject") == section_meta["subject"])
+                json_out = tmp_path / "exam_qa_json.pdf"
+                written = exam_qa.main(["--json", str(payload_path), "--out", str(json_out)])
+                check("exam-qa: main --json/--out builds", Path(written) == json_out and json_out.is_file())
+            except Exception as exc:  # noqa: BLE001
+                check("exam-qa: JSON payload CLI", False, f"{type(exc).__name__}: {exc}")
 
     # 4. Quiz template feature IDs + JS syntax.
     quiz_path = CANONICAL["quiz"]

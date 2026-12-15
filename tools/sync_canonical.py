@@ -1,9 +1,10 @@
 """Compare canonical templates against the OpenCode skill bundles.
 
-Read-only. Normalises CRLF -> LF before hashing so line-ending differences
-between checkouts do not register as drift. Exit 1 only when a *required*
-bundle differs or is missing; the legacy clone comparison is optional and
-is skipped when that checkout no longer exists.
+Covers the reviewer, quiz, and exam-QA templates. Read-only. Normalises
+CRLF -> LF before hashing so line-ending differences between checkouts do
+not register as drift. Exit 1 only when a *required* bundle differs or is
+missing; the legacy clone comparison is optional and is skipped when that
+checkout no longer exists.
 """
 
 import hashlib
@@ -22,6 +23,11 @@ PAIRS = [
     (
         ROOT / "templates" / "quiz" / "EXAM_Quiz_Template.html",
         HOME / ".config" / "opencode" / "skills" / "quiz-generator" / "scripts" / "template" / "EXAM_Quiz_Template.html",
+        True,
+    ),
+    (
+        ROOT / "templates" / "exam-qa" / "exam_template.py",
+        HOME / ".config" / "opencode" / "skills" / "exam-qa-pdf" / "scripts" / "template" / "exam_template.py",
         True,
     ),
     (

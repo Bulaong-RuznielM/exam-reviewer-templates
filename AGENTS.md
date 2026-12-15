@@ -10,15 +10,15 @@ before editing anything.
 |---|---|---|
 | Reviewer PDF (study guide) | `templates/reviewer-pdf/exam_reviewer_template.py` | Metadata constants + `generate_reviewer_pdf(filename, data, meta)` |
 | Quiz website (HTML) | `templates/quiz/EXAM_Quiz_Template.html` | Edit only `QUIZ_CONFIG` and `QUESTIONS`; never edit the engine below the AI edit zone |
-| Exam Q&A PDF (legacy) | `templates/exam-qa/exam_template.py` | Metadata constants + `questions_data`; call `generate_exam_pdf(filename, questions)` |
+| Exam Q&A PDF (legacy) | `templates/exam-qa/exam_template.py` | Metadata constants + `questions_data`, or `--json payload.json --out file.pdf`; validation lives in `validate_questions()` / `main()`; call `generate_exam_pdf(filename, questions, meta)` |
 | Formal report PDF | `templates/report/formal/PY_to_PDF.py` | Fill `build_story()`; set `OUTPUT_FILENAME`; read section 6 rules first |
 | Own-design report PDF | `templates/report/skeleton/PY_to_PDF.py` | Fill `TODO(content)` / `TODO(design)` points in `build_story()` |
 | Historical filled example | `examples/exam-qa/exam_template_RPH_PREFINALS_filled.py` | Reference only; do not treat as a template |
 | Past-paper quiz workflow | `docs/past-paper-quiz-workflow.md` | Source rules, independent fact-check, shuffle proof, legacy retrofit |
 
 `MANIFEST.json` lists the same files with hashes, purposes, and entry points.
-`tools/sync_canonical.py` compares the reviewer/quiz templates against the
-OpenCode skill bundles (`reviewer-pdf`, `quiz-generator`).
+`tools/sync_canonical.py` compares the reviewer/quiz/exam-QA templates against
+the OpenCode skill bundles (`reviewer-pdf`, `quiz-generator`, `exam-qa-pdf`).
 
 ## Rules
 

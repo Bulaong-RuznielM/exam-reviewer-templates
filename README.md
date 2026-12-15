@@ -15,12 +15,12 @@ This repository contains reusable templates, examples, and validation tools. Gen
 |---|---|
 | `templates/reviewer-pdf/exam_reviewer_template.py` | Canonical reviewer PDF generator. Fill metadata + `reviewer_data`, or call `generate_reviewer_pdf(filename, data, meta)`. |
 | `templates/quiz/EXAM_Quiz_Template.html` | Canonical single-file quiz template. Edit only `QUIZ_CONFIG` and `QUESTIONS`. |
-| `templates/exam-qa/exam_template.py` | Legacy exam Q&A PDF generator (`generate_exam_pdf(filename, questions)`). |
+| `templates/exam-qa/exam_template.py` | Exam Q&A PDF generator (`generate_exam_pdf(filename, questions, meta)` or `--json`). Validated, section-aware, two-column. |
 | `templates/report/formal/PY_to_PDF.py` | Formal proposal/report generator with a ready design system. Fill `build_story()`. |
 | `templates/report/skeleton/PY_to_PDF.py` | Build-your-own ReportLab report skeleton with best-practice comments. |
 | `examples/exam-qa/exam_template_RPH_PREFINALS_filled.py` | Historical filled example of the legacy exam-Q&A template. |
 | `tools/validate_templates.py` | Syntax, import-safety, hash, and smoke-build checks. |
-| `tools/sync_canonical.py` | Compares canonical templates with the OpenCode skill bundles. |
+| `tools/sync_canonical.py` | Compares canonical templates with the OpenCode skill bundles (reviewer-pdf, quiz-generator, exam-qa-pdf). |
 | `docs/past-paper-quiz-workflow.md` | Workflow and verification checklist for building quizzes from past exam papers. |
 | `output/` | Local generated PDFs (ignored by Git except `.gitkeep`). |
 | `archive/` | Local-only legacy copies (ignored by Git). |
@@ -68,7 +68,29 @@ See [`docs/past-paper-quiz-workflow.md`](docs/past-paper-quiz-workflow.md) for t
 
 ### Exam Q&A PDF
 
-Set the metadata constants in `templates/exam-qa/exam_template.py`, fill `questions_data` (`number`, `question`, lettered `options`, `answer` text), and run the script. A filled historical example is in `examples/exam-qa/`.
+Fill the metadata constants (`EXAM_YEAR_LEVEL`, `EXAM_TERM`, `EXAM_TYPE`, `EXAM_SUBJECT`, `HANDOUTS`) and `questions_data` in `templates/exam-qa/exam_template.py`, then run the script. Every metadata field is free text: any year level, term, exam period/type, and subject work with no code changes (`HANDOUTS` is optional provenance printed under the title). Each question needs `number`, `question`, lettered `options`, and `answer` text matching one option; an optional `section` groups items under any heading (`PRELIMS`, `MIDTERM`, `PRE-FINALS`, or anything else). A filled historical example is in `examples/exam-qa/`.
+
+The template validates questions before building (answer must be one of the options, lettered options in order, no duplicate numbers per section), keeps each question with its options and answer in one column, adds a running header on pages 2+ and a `Page X of Y` footer, and writes PDF title/author/subject metadata. `main()` returns the output path; `generate_exam_pdf()` accepts an optional `meta` mapping that overrides the module constants. Positioning uses no `keepWithNext`, and section headings ride with the first question of their section, so no heading is stranded at a column foot.
+
+Drive it from JSON with the script's CLI (the reusable `exam-qa-pdf` skill wraps this workflow):
+
+```powershell
+.\.venv\Scripts\python templates\exam-qa\exam_template.py --json payload.json --out output\exam-qa\reviewer.pdf
+```
+
+```json
+{
+  "meta": {"subject": "Principles of Communication", "year_level": "2nd Year", "term": "1st Term",
+           "type": "PRELIMS • MIDTERM • PRE-FINALS", "handouts": "01-06"},
+  "sections": [
+    {"title": "PRELIMS", "questions": [
+      {"number": 1, "question": "...", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "answer": "C. ..."}
+    ]}
+  ]
+}
+```
+
+Without `--out`, the filename is `<subject>_<year>_<term>_<type>.pdf` (slug-sanitised and length-capped for Windows) under `output/exam-qa/`; point `--out` at an existing folder to drop the auto-named file there. A payload can also be a bare question list or `{"meta": ..., "questions": [...]}`. CLI metadata flags (`--subject`, `--year`, `--term`, `--type`, `--handouts`) override payload/module values, so a metadata-free question list builds from flags alone. `validate_questions()` and `--no-validate` cover programmatic callers.
 
 ### Reports
 

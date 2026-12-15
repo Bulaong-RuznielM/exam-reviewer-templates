@@ -17,16 +17,16 @@
       "purpose": "AI-agent operating map",
       "entrypoint": "",
       "status": "doc",
-      "bytes_normalised": 4288,
-      "sha256": "f3a910dc37022260d2fa78951bbb42b745eee904a7c77468ad267f32123d606b"
+      "bytes_normalised": 4413,
+      "sha256": "33258e71bb779943c88e85113eada745e2ae74bb6cad0eca86cdd86e55540995"
     },
     {
       "path": "README.md",
       "purpose": "Human-readable project overview",
       "entrypoint": "",
       "status": "doc",
-      "bytes_normalised": 5434,
-      "sha256": "68b0376ede8c266bee68724ef66dbdf9e5a840c13a731666529c9a0a479aa67a"
+      "bytes_normalised": 7660,
+      "sha256": "15dae7652e84899e30dd0dfd553e81b2e99170e2997961826c29440bdc49d63f"
     },
     {
       "path": "docs/past-paper-quiz-workflow.md",
@@ -65,8 +65,8 @@
       "purpose": "Legacy exam Q&A PDF generator",
       "entrypoint": "generate_exam_pdf / main",
       "status": "canonical-fixed",
-      "bytes_normalised": 8395,
-      "sha256": "8b9b851429270bffa97c4ecab655c5992750990c1a831830958d3dc45a069131"
+      "bytes_normalised": 22188,
+      "sha256": "a71ef2256c3c1e685b5644d7252e5a001fb34b8c35f86e44d14b674d320e2820"
     },
     {
       "path": "templates/quiz/EXAM_Quiz_Template.html",
@@ -105,16 +105,16 @@
       "purpose": "Compare canonical templates with skill bundles",
       "entrypoint": "main",
       "status": "tool",
-      "bytes_normalised": 2377,
-      "sha256": "fedb0cd7b0643ac80d1b34dd2ccd44e40b97d46da62ac03b2629fde3f1fc9725"
+      "bytes_normalised": 2627,
+      "sha256": "29d052bc05d3e1c35e7893ccbc2c3f0e385c27fb613dd65d65696c11c59b69d4"
     },
     {
       "path": "tools/validate_templates.py",
       "purpose": "Template validation and smoke builds",
       "entrypoint": "main",
       "status": "tool",
-      "bytes_normalised": 9277,
-      "sha256": "61251bb9f2d0cd92c19910f3c43c4979ab658b62897e835ec51667918114c38f"
+      "bytes_normalised": 14070,
+      "sha256": "d2241a6f67328e6cf695fc0701df469d18690f06d4236dd5fbd7864e270b01f6"
     }
   ]
 }
