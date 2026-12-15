@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Generated PDFs/PDF build artefacts stay local; only placeholders are tracked.
+output/**/*.pdf
+output/*
+!output/.gitkeep
+!output/*/
+!output/*/.gitkeep
+
+# Local-only legacy copies and generated share bundles.
+archive/
+dist/

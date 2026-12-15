@@ -1,159 +1,68 @@
-# Exam Reviewers
+# PY-To-PDF
 
-Reusable templates for building study-review materials from handouts, lecture notes, and previous exam papers.
+Templates and tools for generating study and formal documents with ReportLab and plain HTML:
 
-This repository contains **templates only** — not the generated reviewer PDFs or filled quiz websites. Copy a template, fill in your content, and generate your own reviewer.
+- **Reviewer PDFs** — print-ready study reviewers built from handout sections.
+- **Exam Q&A PDFs** — legacy two-column question papers with answers.
+- **Formal reports** — proposals, reports, briefs, submissions, and memos.
+- **Interactive quizzes** — single-file HTML quiz websites with topic progress, per-topic scoring, and seeded randomization.
 
-| Template | Purpose | Output |
-|---|---|---|
-| [`exam_reviewer_template.py`](#reviewer-pdf-template) | Print-ready reviewer PDF | `.pdf` |
-| [`EXAM_Quiz_Template.html`](#quiz-website-template) | Interactive multiple-choice quiz | `.html` |
+This repository contains reusable templates, examples, and validation tools. Generated PDFs are written to ignored `output/` folders and are not committed.
 
----
+## Repository map
 
-## Reviewer PDF template
+| Path | Purpose |
+|---|---|
+| `templates/reviewer-pdf/exam_reviewer_template.py` | Canonical reviewer PDF generator. Fill metadata + `reviewer_data`, or call `generate_reviewer_pdf(filename, data, meta)`. |
+| `templates/quiz/EXAM_Quiz_Template.html` | Canonical single-file quiz template. Edit only `QUIZ_CONFIG` and `QUESTIONS`. |
+| `templates/exam-qa/exam_template.py` | Legacy exam Q&A PDF generator (`generate_exam_pdf(filename, questions)`). |
+| `templates/report/formal/PY_to_PDF.py` | Formal proposal/report generator with a ready design system. Fill `build_story()`. |
+| `templates/report/skeleton/PY_to_PDF.py` | Build-your-own ReportLab report skeleton with best-practice comments. |
+| `examples/exam-qa/exam_template_RPH_PREFINALS_filled.py` | Historical filled example of the legacy exam-Q&A template. |
+| `tools/validate_templates.py` | Syntax, import-safety, hash, and smoke-build checks. |
+| `tools/sync_canonical.py` | Compares canonical templates with the OpenCode skill bundles. |
+| `output/` | Local generated PDFs (ignored by Git except `.gitkeep`). |
+| `archive/` | Local-only legacy copies (ignored by Git). |
 
-`exam_reviewer_template.py` generates a print-ready reviewer PDF (US Letter) with a subject banner, paginated footers, and PDF bookmarks for each handout section.
+`MANIFEST.json` is the machine-readable catalog of canonical files. `AGENTS.md` is the operating map for AI agents working in this folder.
 
-### Requirements
+## Setup
 
-- Python 3
-- ReportLab
-
-```bash
-pip install reportlab
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-### Fill in the metadata
+The quiz template has no dependencies; open it in any modern browser.
 
-At the top of the script, set:
+## Validate
 
-| Variable | Example | Used for |
-|---|---|---|
-| `EXAM_ABBREV` | `"DATAS_STRUCT"`, `"HCI"` | Output filename |
-| `EXAM_YEAR_LEVEL` | `"2nd Year"` | Output filename |
-| `EXAM_TERM` | `"FINALS"`, `"PRE-FINALS"`, `"PRELIMS"`, `"MIDTERM"` | Output filename / banner |
-| `EXAM_TYPE` | `"Full Reviewer"`, `"Study Guide"` | Output filename |
-| `EXAM_SUBJECT` | `"DSA"` | Short code in the banner |
-| `EXAM_SUBJECT_FULL` | `"Data Structures and Algorithms"` | Banner, PDF title |
-| `HANDOUTS` | `"01 Handout 1\n02 Handout 1"` | Banner subtitle (capped on the page) |
-
-The output filename includes the term/type, for example:
-
-```text
-DATAS_STRUCT_2ndYear_FINALS_FullReviewer_Reviewer.pdf
+```powershell
+.\.venv\Scripts\python tools\validate_templates.py
+.\.venv\Scripts\python tools\sync_canonical.py
 ```
 
-### Add content
+## Quick usage
 
-Populate `reviewer_data` with block dictionaries, one section per handout:
+### Reviewer PDF
 
-```python
-reviewer_data = [
-    {"type": "section_header", "text": "01 Handout 1 - Introduction"},
-    {"type": "subtitle", "text": "Key ideas to review"},
-    {
-        "type": "key_terms",
-        "terms": [
-            {"term": "Stack", "def": "A last-in, first-out structure."},
-        ],
-    },
-    {
-        "type": "enumeration",
-        "title": "Characteristics:",
-        "items": ["Item one", "Item two"],
-    },
-    {"type": "code", "text": "public class Main {\n    // ...\n}"},
-    {"type": "paragraph", "text": "Closing notes."},
-]
-```
+Set the metadata constants at the top of `templates/reviewer-pdf/exam_reviewer_template.py` (`EXAM_ABBREV`, `EXAM_YEAR_LEVEL`, `EXAM_TERM`, `EXAM_TYPE`, `EXAM_SUBJECT`, `EXAM_SUBJECT_FULL`, `HANDOUTS`), populate `reviewer_data` with `section_header`, `subtitle`, `key_terms`, `enumeration`, `code`, and paragraph blocks, then run the script. Output goes to `output/reviewer/` when driven through `main()` defaults in your copy, or wherever `generate_reviewer_pdf(filename=...)` points.
 
-Supported block types: `section_header`, `subtitle`, `key_terms`, `enumeration`, `code`, and any other type falls back to a plain paragraph.
+### Quiz website
 
-### Run it
+Copy `templates/quiz/EXAM_Quiz_Template.html`, edit `QUIZ_CONFIG` and `QUESTIONS` (up to 55 questions; each needs `q`, `options`, 0-based `answer`, `explanation`, and `topic`), and open the file in a browser. Do not edit the quiz engine below the AI edit zone.
 
-```bash
-python exam_reviewer_template.py
-```
+### Exam Q&A PDF
 
-> Validation runs in `main()` (`if __name__ == "__main__"`), so the module can also be imported and driven from your own generator: call `generate_reviewer_pdf(filename=..., data=reviewer_data, meta={...})` instead of editing the globals.
+Set the metadata constants in `templates/exam-qa/exam_template.py`, fill `questions_data` (`number`, `question`, lettered `options`, `answer` text), and run the script. A filled historical example is in `examples/exam-qa/`.
 
-### Notes
+### Reports
 
-- **Text is escaped** for ReportLab's mini-HTML — `&`, `<`, and `>` in content will not abort the build.
-- **Code blocks** preserve leading indentation and wrap long lines.
-- **Unicode fonts** (Liberation Sans / DejaVu Sans / Arial, depending on platform) are registered when available, so peso signs (₱), Greek letters, and accented characters render instead of boxes.
-- **Pagination:** section headers use `CondPageBreak(110)` so a header never strands the previous page with only banner/footer text.
-- **Page chrome:** the footer prints the subject + term, never a single fixed handout name.
+- Use `templates/report/formal/PY_to_PDF.py` for a formal document with the design system already chosen; fill `build_story()` and set `OUTPUT_FILENAME`.
+- Use `templates/report/skeleton/PY_to_PDF.py` when you want to choose the design yourself; fill the `TODO(content)` / `TODO(design)` points.
 
----
+Both report templates write to `output/reports/` by default.
 
-## Quiz website template
-
-`EXAM_Quiz_Template.html` is a single-file interactive quiz (HTML/CSS/JavaScript, no dependencies). Open it in any modern browser — no server or build step required.
-
-### Fill in your questions
-
-Edit the two blocks at the top of the `<script>`:
-
-1. **`QUIZ_CONFIG`**
-   - `title` — descriptive, unique name (e.g. `"Principles of Communication - FINALS Reviewer"`). It drives the saved-progress storage key, so each quiz keeps its own progress.
-   - `subtitle` — optional line under the title.
-   - `storageKey` — leave empty for an auto-generated key, or set a stable one.
-   - `passMark` — percentage used in result messages (default `75`).
-
-2. **`QUESTIONS`** — up to **55** items. Every question needs:
-
-   ```js
-   {
-     q: "Question text",
-     options: ["Option A text", "Option B text", "Option C text", "Option D text"],
-     answer: 2,                 // 0-based index of the correct option
-     explanation: "Why this answer is correct.",
-     topic: "Communication Systems"   // required — drives the Topics panel
-     // optional: source: "01", origin: { ... }
-   }
-   ```
-
-   - Store **bare option text** — do not prefix options with `A.` / `B.`; the app renders the letters.
-   - `answer` is a **0-based integer index** into `options`.
-   - `topic` is a human-readable title (e.g. one per handout). A missing topic falls back to `"General"` only for backward compatibility.
-   - `source` (handout label) and `origin` (provenance, e.g. past exam period/question) are optional audit metadata; the UI ignores them.
-   - Group questions by topic in handout order unless a source-specific order is requested.
-   - Explanations should never refer to option letters (`"Option B"`) — choices can be shuffled. Refer to the option's content instead.
-
-> Do not modify the quiz engine below the "AI EDIT ZONE" — validation, storage, navigation, theming, and the results view are fixed. Only `QUIZ_CONFIG` and `QUESTIONS` are meant to be filled in.
-
-### Features
-
-- **Topics panel** — one clickable row per topic showing `Not started` / `In progress` / `Completed`, answered count, correct count, remaining count, and a progress bar. Clicking a topic jumps to its first unanswered question (or its first question if completed, for review). A topic is **Completed** when every question in it has been answered, regardless of correctness; the score stays separate. Each question also shows a topic badge.
-- **Score by Topic** — Final Results add a per-topic breakdown (`correct/total · %`, `answered/total`). Topics below `passMark` are flagged **Review**; the lowest-scoring topic is flagged **Focus next**.
-- **Randomize** — a collapsed panel with two independent toggles, **Shuffle question order** and **Shuffle answer choices** (both off by default), plus **Apply & Reload**:
-  - Applying generates a new seeded order and reloads. If answers already exist, it confirms first (a fresh attempt starts; cancel leaves your progress untouched).
-  - A normal refresh/reopen keeps the same order and resumes saved progress.
-  - **Reset Quiz** clears answers but keeps the current order/settings. Turning both toggles off and applying restores the original grouped order.
-- **Saved progress** — answers, current question, and submitted state persist in `localStorage`, auto-invalidated when the question set changes. The theme choice (dark/light) is shared across quizzes.
-- **Keyboard shortcuts** — `←` / `→` to navigate; `1–4` or `A–D` to answer.
-
-### Working rules
-
-- Questions come from the source material first (exam papers, handouts/modules). When reusing past exams, keep the original question and choices verbatim; only the answer key is verified against the handouts — if a circled mark contradicts the handout, the handout wins.
-- Invented filler questions belong at the end, following the style of the source, and only when the source pool runs short of the 55-question maximum — never pad a set just to hit a number.
-- No setup screen or filtering: the quiz opens at Question 1 with every question active.
-
----
-
-## Repository layout
-
-```text
-exam-reviewers/
-├── README.md
-├── exam_reviewer_template.py
-└── EXAM_Quiz_Template.html
-```
-
----
-
-## Notice
+## Study notice
 
 Personal study collection. Templates are provided as-is for study-reviewer generation. Handout-derived and past-exam content remains the property of its original owners; no open-source license is granted by this repository.
