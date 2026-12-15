@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<!--
+  ═══════════════════════════════════════════════════════════════════════════
+  ██  AI INSTRUCTION FILE — READ ALL COMMENTS BEFORE EDITING  ██
+  ═══════════════════════════════════════════════════════════════════════════
+
+  This file is a reusable quiz template. When filling it in for a user, you
+  (the AI) MUST follow these rules WITHOUT EXCEPTION:
+
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │  RULE 1 — UP TO 55 QUESTIONS                                             │
+  │  The QUESTIONS array may contain up to 55 items. There is no minimum.    │
+  │                                                                          │
+  │  RULE 2 — QUESTIONS COME FROM THE SOURCE PDFS / IMAGES FIRST             │
+  │  Every original question must be taken DIRECTLY from:                    │
+  │    • The Exam PDF / Exam Images                                          │
+  │    • The Handouts / Module PDFs                                          │
+  │  When using past papers, keep the original question and choices          │
+  │  verbatim. Do not paraphrase original questions into new ones.           │
+  │                                                                          │
+  │  RULE 3 — ORDER                                                          │
+  │  By default, group questions by topic. Use a source-specific order       │
+  │  only when one is explicitly requested.                                  │
+  │                                                                          │
+  │  RULE 4 — REQUIRED FIELDS & TOPICS                                       │
+  │  Each question requires `q`, `options`, `answer` (0-based),              │
+  │  `explanation`, and `topic` (string). Source/origin metadata such as     │
+  │  `source` is optional. Topics power the Topics panel and the             │
+  │  per-topic score breakdown in Final Results.                             │
+  │                                                                          │
+  │  RULE 5 — VERIFY ANSWER KEYS & COPY EXPLANATIONS FAITHFULLY              │
+  │  • Verify answers against the Handouts — do not blindly trust the        │
+  │    circled/picked/checked marks in the exam. If the exam's marked        │
+  │    answer contradicts the Handout, the HANDOUT takes precedence.         │
+  │  • explanation: prefer the wording from the Handouts/Modules. If the     │
+  │    Exam already has an explanation, use it verbatim. Only paraphrase     │
+  │    if the source is a bare answer key.                                   │
+  │  • Do not add invented items beyond the source rules.                    │
+  │  RULE 5 — DO NOT MODIFY THE ENGINE                                       │
+  │  The quiz logic (validation, storage isolation, theme, results view)     │
+  │  is final. Only the QUIZ_CONFIG block and the QUESTIONS array should     │
+  │  be edited when filling this template in.                                │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  Quick checklist before you save:
+    [ ] QUIZ_CONFIG.title is set to a descriptive, unique name.
+    [ ] QUESTIONS array has at most 55 entries and every item has q, options,
+        answer, explanation, and topic.
+    [ ] Questions are grouped by topic (unless a source-specific order was requested).
+    [ ] Answer keys have been verified against the Handouts (exam might have wrong answers).
+    [ ] Each `explanation` is grounded in the Handout / Module text.
+
+  ═══════════════════════════════════════════════════════════════════════════
+-->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Reviewer — Template</title>
+<meta name="theme-color" content="#0f172a">
+<script>
+  /* Apply saved theme before first paint (prevents flash). Default = dark.
+     NOTE: theme preference is shared across every quiz built from this template. */
+  (function () {
+    try {
+      var t = localStorage.getItem("quiz_template_theme_v1");
+      document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  })();
+</script>
+<style>
+  /* ============================================================
+     THEME TOKENS — dark is the default
+     ============================================================ */
+  :root{
+    color-scheme: dark;
+    --bg:#0f172a;
+    --card:#1e293b;
+    --card-2:#26334a;
+    --surface-2:#243146;
+    --ink:#e5eaf3;
+    --ink-soft:#cbd5e1;
+    --muted:#94a3b8;
+    --line:#334155;
+
+    --accent:#818cf8;
+    --accent-dark:#6366f1;
+    --accent-soft:#312e81;
+    --accent-soft-ink:#c7d2fe;
+    --hover-soft:rgba(129,140,248,.12);
+
+    --btn-primary-bg:#4f46e5;
+    --btn-primary-bg-hover:#4338ca;
+    --on-accent:#ffffff;
+
+    --ok:#4ade80;      --ok-bg:#14532d;  --ok-line:#166534;  --ok-text:#bbf7d0;  --ok-strong:#16a34a;
+    --bad:#f87171;     --bad-bg:#3f1d1d; --bad-line:#7f1d1d; --bad-text:#fecaca; --bad-strong:#dc2626;
+
+    --track:#26334a;
+    --shadow:0 1px 3px rgba(0,0,0,.45);
+    --radius:14px;
+    --code-bg:#0b1220;
+  }
+  :root[data-theme="light"]{
+    color-scheme: light;
+    --bg:#eef2f7;
+    --card:#ffffff;
+    --card-2:#f8fafc;
+    --surface-2:#f8fafc;
+    --ink:#1e293b;
+    --ink-soft:#334155;
+    --muted:#64748b;
+    --line:#e2e8f0;
+
+    --accent:#4f46e5;
+    --accent-dark:#4338ca;
+    --accent-soft:#eef2ff;
+    --accent-soft-ink:#4f46e5;
+    --hover-soft:#f5f3ff;
+
+    --btn-primary-bg:#4f46e5;
+    --btn-primary-bg-hover:#4338ca;
+    --on-accent:#ffffff;
+
+    --ok:#15803d;      --ok-bg:#dcfce7;  --ok-line:#86efac;  --ok-text:#14532d;  --ok-strong:#16a34a;
+    --bad:#b91c1c;     --bad-bg:#fee2e2; --bad-line:#fca5a5; --bad-text:#7f1d1d; --bad-strong:#dc2626;
+
+    --track:#dbe3ee;
+    --shadow:0 1px 3px rgba(15,23,42,.06);
+    --code-bg:#0f172a;
+  }
+
+  /* Robustness: the hidden attribute always wins. */
+  [hidden]{display:none !important;}
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); line-height:1.5;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .25s ease, color .25s ease;
+  }
+  button{font:inherit; touch-action:manipulation;}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.86em;}
+  ::selection{background:var(--accent); color:#fff;}
+
+  .wrap{max-width:980px; margin:0 auto; padding:22px 16px 70px;}
+
+  /* ---------- Header ---------- */
+  .topbar{display:flex; gap:16px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;}
+  h1{font-size:1.32rem; margin:0 0 4px; letter-spacing:-.01em;}
+  .sub{margin:0; color:var(--muted); font-size:.88rem;}
+  .topbar-actions{display:flex; gap:10px; flex-wrap:wrap;}
+
+  .btn{
+    font-weight:600; font-size:.9rem; padding:9px 16px; min-height:38px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:10px; cursor:pointer;
+    transition:background .15s,border-color .15s,transform .05s;
+  }
+  .btn:hover:not(:disabled){background:var(--card-2);}
+  .btn:active:not(:disabled){transform:translateY(1px);}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+  .btn-primary{background:var(--btn-primary-bg); border-color:var(--btn-primary-bg); color:var(--on-accent);}
+  .btn-primary:hover:not(:disabled){background:var(--btn-primary-bg-hover); border-color:var(--btn-primary-bg-hover);}
+  .btn-danger{color:var(--bad); border-color:var(--bad-line);}
+  .btn-danger:hover:not(:disabled){background:var(--bad-bg);}
+  .btn-theme{
+    width:40px; padding:0; display:inline-flex; align-items:center; justify-content:center;
+    font-size:1.02rem; line-height:1; flex:0 0 auto;
+  }
+
+  /* ---------- Banner (resume / notice) ---------- */
+  .resume-banner{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--accent-soft); color:var(--accent-soft-ink);
+    border:1px solid var(--accent); border-radius:10px;
+    padding:10px 14px; font-size:.86rem; margin:0 0 14px;
+  }
+  .resume-close{
+    background:transparent; border:none; color:inherit; font-size:1.25rem;
+    line-height:1; cursor:pointer; padding:2px 7px; border-radius:7px;
+  }
+  .resume-close:hover{background:var(--hover-soft);}
+
+  /* ---------- Status bar ---------- */
+  .statusbar{display:flex; align-items:center; gap:14px; margin:18px 0; flex-wrap:wrap;}
+  .progress-track{flex:1 1 220px; height:10px; background:var(--track); border-radius:999px; overflow:hidden;}
+  #progressFill{height:100%; width:0; border-radius:999px;
+    background:linear-gradient(90deg,#6366f1,#22c55e); transition:width .35s ease;}
+  #progressText{font-size:.84rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .score-pill{background:var(--btn-primary-bg); color:#fff; padding:4px 13px; border-radius:999px;
+    font-size:.83rem; font-weight:700; white-space:nowrap;}
+  .save-status{
+    font-size:.78rem; font-weight:700; color:var(--ok); opacity:0;
+    transition:opacity .25s; white-space:nowrap;
+  }
+  .save-status.show{opacity:1;}
+  .save-status.warn{color:var(--bad);}
+  .shuffle-pill{
+    background:var(--accent-soft); color:var(--accent-soft-ink);
+    border:1px solid var(--accent); padding:4px 13px; border-radius:999px;
+    font-size:.83rem; font-weight:700; white-space:nowrap;
+  }
+
+  /* ---------- Cards ---------- */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; box-shadow:var(--shadow); margin-bottom:18px;}
+
+  .q-head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;}
+  .q-counter{font-size:.76rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--accent);}
+  .q-status{font-size:.78rem; font-weight:700; color:var(--muted);}
+  .q-status.ok{color:var(--ok);}
+  .q-status.bad{color:var(--bad);}
+  .topic-badge{
+    background:var(--accent-soft); color:var(--accent-soft-ink);
+    padding:3px 11px; border-radius:999px; font-size:.78rem; font-weight:700;
+    max-width:46%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .q-text{font-size:1.08rem; margin:0 0 18px; line-height:1.45;}
+
+  /* ---------- Options ---------- */
+  .options{display:grid; gap:10px;}
+  .option{
+    display:flex; gap:12px; align-items:flex-start; width:100%; text-align:left;
+    padding:12px 14px; font-size:.94rem; color:var(--ink);
+    border:1.5px solid var(--line); border-radius:11px; background:var(--card); cursor:pointer;
+    transition:border-color .15s,background .15s;
+  }
+  .option:hover:not(:disabled){border-color:var(--accent); background:var(--hover-soft);}
+  .option:disabled{cursor:default;}
+  .opt-letter{
+    flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:50%;
+    background:var(--accent-soft); color:var(--accent-soft-ink);
+    font-weight:800; font-size:.78rem;
+  }
+  .option.is-correct{border-color:var(--ok-line); background:var(--ok-bg);}
+  .option.is-correct .opt-letter{background:var(--ok-strong); color:#fff;}
+  .option.is-wrong{border-color:var(--bad-line); background:var(--bad-bg);}
+  .option.is-wrong .opt-letter{background:var(--bad-strong); color:#fff;}
+
+  /* ---------- Feedback ---------- */
+  .feedback{margin-top:16px; padding:14px; border-radius:11px; font-size:.92rem;}
+  .feedback.good{background:var(--ok-bg); border:1px solid var(--ok-line);}
+  .feedback.bad{background:var(--bad-bg); border:1px solid var(--bad-line);}
+  .fb-head{font-weight:800; margin-bottom:6px;}
+  .feedback.good .fb-head{color:var(--ok);}
+  .feedback.bad .fb-head{color:var(--bad);}
+  .fb-body{color:var(--ink-soft);}
+
+  .q-footer{display:flex; justify-content:space-between; gap:10px; margin-top:20px;}
+
+  /* ---------- Navigator ---------- */
+  .nav-card h3{margin:0 0 12px; font-size:.95rem;}
+  .navigator{display:grid; grid-template-columns:repeat(auto-fill,minmax(42px,1fr)); gap:8px;}
+  .nav-btn{
+    padding:9px 0; border-radius:9px; border:1.5px solid var(--line);
+    background:var(--card); color:var(--ink-soft);
+    font-weight:700; font-size:.84rem; cursor:pointer;
+    transition:border-color .15s,background .15s;
+  }
+  .nav-btn:hover{border-color:var(--accent);}
+  .nav-btn.current{outline:2px solid var(--accent); outline-offset:1px;}
+  .nav-btn.ok{background:var(--ok-bg); border-color:var(--ok-line); color:var(--ok-text);}
+  .nav-btn.bad{background:var(--bad-bg); border-color:var(--bad-line); color:var(--bad-text);}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; margin-top:14px; font-size:.77rem; color:var(--muted);}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .dot{width:12px; height:12px; border-radius:4px; border:1.5px solid var(--line); display:inline-block;}
+  .dot.ok{background:var(--ok-bg); border-color:var(--ok-line);}
+  .dot.bad{background:var(--bad-bg); border-color:var(--bad-line);}
+  .dot.blank{background:var(--card);}
+
+  /* ---------- Sidebar: Topics + Navigator + Randomize ---------- */
+  .sidebar-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start;}
+  .sidebar-grid .card{margin-bottom:0;}
+  .topics-card h3, .randomize-card summary{font-size:.95rem;}
+  .topics-card h3{margin:0 0 12px;}
+  .topics-list{display:grid; gap:9px;}
+  .topic-row{
+    display:block; width:100%; text-align:left; padding:11px 13px;
+    border:1.5px solid var(--line); border-radius:11px;
+    background:var(--card); color:var(--ink); cursor:pointer;
+    transition:border-color .15s,background .15s;
+  }
+  .topic-row:hover{border-color:var(--accent); background:var(--hover-soft);}
+  .topic-row.is-current{outline:2px solid var(--accent); outline-offset:1px; background:var(--hover-soft);}
+  .topic-row-top{display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  .topic-name{font-weight:800; font-size:.9rem; overflow-wrap:anywhere;}
+  .topic-status{font-size:.74rem; font-weight:800; white-space:nowrap; color:var(--muted);}
+  .topic-status.in-progress{color:var(--accent);}
+  .topic-status.completed{color:var(--ok);}
+  .topic-counts{font-size:.8rem; color:var(--muted); margin-top:3px; font-variant-numeric:tabular-nums;}
+  .topic-progress{height:8px; background:var(--track); border-radius:999px; overflow:hidden; margin-top:9px;}
+  .topic-progress-fill{height:100%; background:linear-gradient(90deg,#6366f1,#22c55e); border-radius:999px; transition:width .3s ease;}
+  .randomize-card{grid-column:1 / -1;}
+  .randomize-card summary{font-weight:800; cursor:pointer; list-style-position:inside;}
+  .shuffle-body{display:grid; gap:10px; margin-top:14px;}
+  .shuffle-option{display:flex; align-items:center; gap:9px; font-size:.9rem; cursor:pointer;}
+  .shuffle-option input{width:18px; height:18px; accent-color:var(--accent-dark); cursor:pointer;}
+  .shuffle-help{margin:0; font-size:.8rem; color:var(--muted);}
+  .shuffle-apply{width:100%;}
+
+  .save-hint{font-size:.76rem; color:var(--muted); text-align:center; margin:12px 0 0;}
+  .warn-note{font-size:.78rem; color:var(--bad); text-align:center; margin:10px 0 0;}
+
+  /* ---------- Empty / template state ---------- */
+  .empty-card h2{margin:0 0 8px; font-size:1.05rem;}
+  .empty-card p{margin:0 0 12px; color:var(--ink-soft); font-size:.92rem;}
+  .empty-card pre{
+    margin:0 0 14px; padding:14px; overflow-x:auto;
+    background:var(--code-bg); color:#e2e8f0;
+    border:1px solid var(--line); border-radius:10px;
+    font-size:.82rem; line-height:1.55;
+  }
+  .empty-card code.inline{
+    background:var(--surface-2); border:1px solid var(--line);
+    padding:1px 6px; border-radius:6px; color:var(--accent);
+  }
+
+  /* ---------- Results ---------- */
+  .results-summary{text-align:center;}
+  .results-summary h2{margin:0 0 6px; font-size:1.1rem;}
+  .big-score{font-size:2.7rem; font-weight:800; color:var(--accent); line-height:1.1;}
+  #scoreMessage{color:var(--muted); margin:8px 0 20px; font-size:.94rem;}
+  .results-actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .results-list{
+    max-height:72vh; overflow-y:auto; padding-right:8px; display:grid; gap:12px;
+    scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+  }
+  .result-item{
+    background:var(--card); border:1px solid var(--line); border-left:5px solid var(--line);
+    border-radius:12px; padding:16px;
+  }
+  .result-item.ok{border-left-color:var(--ok-strong);}
+  .result-item.bad{border-left-color:var(--bad-strong);}
+  .res-head{display:flex; justify-content:space-between; align-items:center; gap:10px;
+    font-size:.78rem; font-weight:800; margin-bottom:8px; color:var(--muted);}
+  .badge{padding:2px 11px; border-radius:999px; font-size:.74rem; font-weight:800;}
+  .badge.ok{background:var(--ok-bg); color:var(--ok-text);}
+  .badge.bad{background:var(--bad-bg); color:var(--bad-text);}
+  .res-q{font-weight:700; margin-bottom:10px; font-size:.96rem;}
+  .res-opts{list-style:none; margin:0 0 10px; padding:0; display:grid; gap:6px;}
+  .res-opts li{padding:7px 11px; border-radius:8px; font-size:.88rem;
+    border:1px solid var(--line); color:var(--ink-soft);}
+  .res-opts li.chosen{font-weight:700;}
+  .res-opts li.correct{background:var(--ok-bg); border-color:var(--ok-line); color:var(--ok-text);}
+  .res-opts li.wrong{background:var(--bad-bg); border-color:var(--bad-line); color:var(--bad-text);}
+  .res-exp{font-size:.87rem; color:var(--ink-soft); background:var(--surface-2);
+    border-left:3px solid var(--accent); padding:9px 12px; border-radius:0 8px 8px 0;}
+
+  /* ---------- Score by Topic ---------- */
+  .topic-results-card h2{margin:0 0 14px; font-size:1.05rem;}
+  .topic-results-list{display:grid; gap:9px;}
+  .topic-result-row{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    border:1px solid var(--line); border-radius:11px; padding:11px 13px;
+    background:var(--card-2); font-size:.9rem;
+  }
+  .topic-result-name{font-weight:800; overflow-wrap:anywhere;}
+  .topic-result-score{font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .topic-result-answered{color:var(--muted); font-size:.82rem; font-variant-numeric:tabular-nums;}
+  .topic-flag{padding:2px 10px; border-radius:999px; font-size:.72rem; font-weight:800;}
+  .topic-flag.review{background:var(--bad-bg); color:var(--bad-text);}
+  .topic-flag.focus{background:var(--accent-soft); color:var(--accent-soft-ink);}
+
+  /* ============================================================
+     PHONE OPTIMIZATIONS (desktop untouched)
+     ============================================================ */
+  @media (max-width:640px){
+    .wrap{padding:16px 12px calc(56px + env(safe-area-inset-bottom));}
+
+    .topbar{flex-direction:column; align-items:stretch; gap:12px;}
+    h1{font-size:1.08rem;}
+    .sub{font-size:.82rem;}
+
+    .topbar-actions{display:flex; width:100%; gap:8px;}
+    #submitBtn, #resetBtn{flex:1 1 0; height:44px; padding:0 10px;}
+    #themeBtn{flex:0 0 46px; width:46px; height:44px; font-size:1.08rem;}
+
+    .statusbar{gap:10px; margin:14px 0;}
+    .progress-track{flex-basis:100%; order:-1;}
+    #progressText{font-size:.8rem;}
+
+    .card{padding:16px 14px; border-radius:12px; margin-bottom:14px;}
+    .q-text{font-size:1rem; margin-bottom:16px;}
+    .option{padding:13px 12px; font-size:.95rem; gap:10px;}
+    .opt-letter{width:28px; height:28px; font-size:.8rem;}
+    .feedback{padding:12px; font-size:.9rem;}
+
+    .q-footer{margin-top:16px;}
+    #prevBtn, #nextBtn{flex:1 1 0; height:44px;}
+
+    .sidebar-grid{grid-template-columns:1fr; gap:14px;}
+    .navigator{grid-template-columns:repeat(auto-fill,minmax(40px,1fr)); gap:7px;}
+    .nav-btn{padding:11px 0;}
+
+    .results-actions .btn{flex:1 1 160px; height:44px;}
+    .results-list{max-height:none; overflow:visible; padding-right:0;}
+    .big-score{font-size:2.3rem;}
+    .result-item{padding:14px 12px;}
+    .empty-card pre{font-size:.76rem; padding:12px;}
+  }
+  @media (max-width:380px){
+    h1{font-size:1rem;}
+    .navigator{grid-template-columns:repeat(auto-fill,minmax(36px,1fr)); gap:6px;}
+    .nav-btn{font-size:.78rem; padding:10px 0;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div>
+      <h1 id="quizTitle">Quiz Reviewer</h1>
+      <p id="quizSubtitle" class="sub"></p>
+    </div>
+    <div class="topbar-actions">
+      <button id="themeBtn" class="btn btn-theme" type="button" aria-label="Switch to light mode" title="Switch to light mode">☀️</button>
+      <button id="submitBtn" class="btn btn-primary" type="button">Submit Answers</button>
+      <button id="resetBtn" class="btn btn-danger" type="button">Reset Quiz</button>
+    </div>
+  </header>
+
+  <div id="resumeBanner" class="resume-banner" hidden>
+    <span>↺ Resumed your saved progress from this device.</span>
+    <button id="resumeClose" class="resume-close" type="button" aria-label="Dismiss">×</button>
+  </div>
+
+  <div id="statusbar" class="statusbar">
+    <div class="progress-track"><div id="progressFill"></div></div>
+    <span id="progressText">0 / 0 answered</span>
+    <span id="scoreText" class="score-pill" hidden>Score: 0 / 0</span>
+    <span id="shuffleStatus" class="shuffle-pill" hidden></span>
+    <span id="saveStatus" class="save-status" aria-live="polite"></span>
+  </div>
+
+  <!-- ================= QUIZ VIEW ================= -->
+  <section id="quizView" hidden>
+    <section class="card question-card">
+      <div class="q-head">
+        <span id="qCounter" class="q-counter">Question 1</span>
+        <span id="qTopic" class="topic-badge" hidden></span>
+        <span id="qStatus" class="q-status">Not answered</span>
+      </div>
+      <h2 id="qText" class="q-text"></h2>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback" hidden aria-live="polite"></div>
+      <div class="q-footer">
+        <button id="prevBtn" class="btn" type="button">← Previous</button>
+        <button id="nextBtn" class="btn" type="button">Next →</button>
+      </div>
+    </section>
+
+    <div class="sidebar-grid">
+    <section id="topicsCard" class="card topics-card" aria-label="Topics">
+      <h3>Topics</h3>
+      <div id="topicsList" class="topics-list"></div>
+    </section>
+
+    <section class="card nav-card">
+      <h3>Question Navigator — jump to any item</h3>
+      <div id="navigator" class="navigator"></div>
+      <div class="legend">
+        <span><i class="dot blank"></i> Unanswered</span>
+        <span><i class="dot ok"></i> Correct</span>
+        <span><i class="dot bad"></i> Incorrect</span>
+      </div>
+      <p class="save-hint">Progress is saved automatically on this device.</p>
+      <p id="validationNote" class="warn-note" hidden></p>
+    </section>
+
+    <details id="randomizePanel" class="card randomize-card">
+      <summary>Randomize</summary>
+      <div class="shuffle-body">
+        <label class="shuffle-option" for="shuffleQuestionsToggle">
+          <input id="shuffleQuestionsToggle" type="checkbox"> Shuffle question order
+        </label>
+        <label class="shuffle-option" for="shuffleChoicesToggle">
+          <input id="shuffleChoicesToggle" type="checkbox"> Shuffle answer choices
+        </label>
+        <p class="shuffle-help">Settings apply on reload. If answers already exist, applying starts a fresh attempt. A normal refresh keeps the current order.</p>
+        <button id="applyShuffleBtn" class="btn btn-primary shuffle-apply" type="button">Apply &amp; Reload</button>
+      </div>
+    </details>
+    </div>
+  </section>
+
+  <!-- ================= EMPTY / TEMPLATE VIEW ================= -->
+  <!--
+    AI: This view is only shown when TOTAL === 0. It is a diagnostic
+    fallback. Do NOT try to fill questions in here. Put them in QUESTIONS.
+  -->
+  <section id="emptyView" hidden>
+    <div class="card empty-card">
+      <h2>No questions loaded</h2>
+      <p>
+        This is a reusable quiz template. Open this file and fill in the
+        <code class="inline">QUESTIONS</code> array near the top of the script.
+      </p>
+      <pre><code>const QUESTIONS = [
+  {
+    q: "Your question here?",
+    options: ["Option A", "Option B", "Option C", "Option D"],
+    answer: 2,                          // 0-based index of the correct option
+    explanation: "Why this answer is correct.",
+    topic: "Topic name"
+  }
+];</code></pre>
+      <p class="save-hint">
+        Each question requires <code class="inline">q</code>,
+        <code class="inline">options</code> (2 or more),
+        <code class="inline">answer</code>, <code class="inline">explanation</code>, and
+        <code class="inline">topic</code>. A missing topic falls back to "General".
+        Invalid entries are skipped automatically.
+      </p>
+      <p class="save-hint">
+        <strong>Storage is automatic:</strong> a unique key is derived from the
+        <code class="inline">title</code>, so every quiz you build here keeps its
+        own progress. Changing the question set automatically clears stale saves.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS VIEW ================= -->
+  <section id="resultsView" hidden>
+    <div class="card results-summary">
+      <h2>Final Results</h2>
+      <div class="big-score" id="bigScore">0 / 0</div>
+      <p id="scoreMessage"></p>
+      <div class="results-actions">
+        <button id="backToQuizBtn" class="btn" type="button">Review One-by-One</button>
+        <button id="resetBtn2" class="btn btn-danger" type="button">Reset Quiz &amp; Clear Data</button>
+      </div>
+    </div>
+    <div class="card topic-results-card">
+      <h2>Score by Topic</h2>
+      <div id="topicResultsList" class="topic-results-list"></div>
+    </div>
+    <div id="resultsList" class="results-list"></div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==========================================================================
+     ══════════════════════════════════════════════════════════════════════════
+     ██  AI EDIT ZONE — ONLY THIS SECTION MAY BE MODIFIED  ██
+     ══════════════════════════════════════════════════════════════════════════
+
+     RULES REMINDER (see the block comment at the top of the file):
+
+       • QUESTIONS may contain up to 55 entries; there is no minimum.
+       • Every source question comes from the Exam PDF or the Handouts, kept
+         verbatim when using past papers. Do not add invented items beyond
+         the source rules.
+       • Default order is grouped by topic, unless a source-specific order
+         is requested.
+       • Each question requires `q`, `options`, `answer` (0-based),
+         `explanation`, and `topic`; source/origin metadata is optional.
+       • CRITICAL: Verify answers against the Handouts — do not blindly
+         trust the circled marks in the exam. Always follow the Handout
+         if there is a conflict.
+       • `explanation` should be grounded in the Handout/Module text.
+
+     When reusing this template, only QUIZ_CONFIG and QUESTIONS are filled
+     in. Do not touch anything after this AI edit zone. The quiz engine
+     (validation, storage, theme, navigation, scoring) is final.
+
+     ══════════════════════════════════════════════════════════════════════════
+  ========================================================================== */
+
+  const QUIZ_CONFIG = {
+    // AI: replace with a descriptive, unique title for this specific quiz.
+    //     This drives the auto-generated storage key, so two quizzes with
+    //     different titles keep completely separate saved progress.
+    title: "Quiz Reviewer",
+    subtitle: "",            // hidden automatically if empty
+    storageKey: "",          // leave empty for auto-unique; set to pin a stable key
+    passMark: 75             // percentage used for result messages
+  };
+
+  /* ┌────────────────────────────────────────────────────────────────────────┐
+     │  QUESTIONS ARRAY — FILL WITH UP TO 55 ITEMS                            │
+     │                                                                        │
+     │  ── SOURCE OF TRUTH ──                                                  │
+     │  Each original item below must be transcribed from:                    │
+     │    1. The Exam PDF / Images                                             │
+     │    2. The Handouts / Modules                                            │
+     │  When using past papers, keep the original question and choices        │
+     │  verbatim.                                                             │
+     │                                                                        │
+     │  ── SHAPE ──                                                           │
+     │  {                                                                     │
+     │    q: "Question text",                                                 │
+     │    options: ["A text", "B text", "C text", "D text"],                  │
+     │    answer: 3,            // 0-based index matching the correct option  │
+     │    explanation: "1–3 sentences grounded in the Handout/Module text.",  │
+     │    topic: "Topic name",  // powers the Topics panel + per-topic scores │
+     │    source: "01"          // optional source/origin metadata            │
+     │  }                                                                     │
+     │                                                                        │
+     │  ── ORDER ──                                                           │
+     │  Group questions by topic by default. Follow a source-specific order   │
+     │  only when one is explicitly requested. Questions without a topic      │
+     │  fall back to "General".                                               │
+     │                                                                        │
+     │  ── WARNING: EXAM ERRORS ──                                            │
+     │  Verify the marked answers in the exam images against the handouts!    │
+     │  If the exam has a wrong answer circled, correct it based on the       │
+     │  handout and use that for the `answer` index.                          │
+     │                                                                        │
+     │  ── DO NOT ──                                                          │
+     │  ✗ Add invented items beyond the source rules.                         │
+     │  ✗ Exceed 55 questions.                                                │
+     └────────────────────────────────────────────────────────────────────────┘ */
+
+  const QUESTIONS = [
+    // ── Example question (copy this shape; up to 55 items, grouped by topic) ─
+    // {
+    //   q: "It is the type of set implemented using a hash table.",
+    //   options: ["Linked Set", "Sorted Set", "Ordered Set", "Unordered Set"],
+    //   answer: 3,
+    //   explanation: "An Unordered Set is implemented using a hash table; keys are hashed into indices.",
+    //   topic: "Sets"
+    // },
+    //
+    // ── … continue, grouped by topic … ──────────────────────────────────────
+  ];
+
+  /* ==========================================================================
+     ██  END OF AI EDIT ZONE  ██
+     Everything below is the quiz engine. Do not modify.
+  ========================================================================== */
+
+  /* ============================================================
+     QUESTION VALIDATION (keeps a malformed bank from breaking the UI)
+     ============================================================ */
+  function validateQuestions(raw) {
+    const valid = [];
+    let skipped = 0;
+
+    if (!Array.isArray(raw)) return { valid: valid, skipped: skipped };
+
+    raw.forEach(function (item) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) { skipped++; return; }
+
+      const text = typeof item.q === "string" ? item.q.trim() : "";
+      const opts = Array.isArray(item.options) ? item.options : null;
+      const ans  = item.answer;
+
+      if (!text) { skipped++; return; }
+      if (!opts || opts.length < 2) { skipped++; return; }
+      if (!opts.every(function (o) { return typeof o === "string" && o.trim() !== ""; })) { skipped++; return; }
+      if (!Number.isInteger(ans) || ans < 0 || ans >= opts.length) { skipped++; return; }
+
+      const topic = (typeof item.topic === "string" && item.topic.trim())
+        ? item.topic.trim()
+        : "General";
+
+      const clean = {
+        q: text,
+        options: opts.map(function (o) { return o.trim(); }),
+        answer: ans,
+        explanation: (typeof item.explanation === "string" && item.explanation.trim())
+          ? item.explanation.trim()
+          : "No explanation provided.",
+        topic: topic
+      };
+      /* Optional source/origin metadata is preserved when present. */
+      if (typeof item.source === "string" && item.source.trim() !== "") {
+        clean.source = item.source.trim();
+      } else if (typeof item.source === "number" && Number.isFinite(item.source)) {
+        clean.source = String(item.source);
+      }
+      valid.push(clean);
+    });
+
+    return { valid: valid, skipped: skipped };
+  }
+
+  const VALIDATION = validateQuestions(QUESTIONS);
+  const BASE_QZ    = VALIDATION.valid;
+
+  if (VALIDATION.skipped > 0) {
+    console.warn(
+      "[Quiz Template] Skipped " + VALIDATION.skipped + " invalid question(s). " +
+      "Each item needs: q (string), options (array of 2+ strings), answer (0-based index), " +
+      "explanation, and topic (topic defaults to \"General\" when missing)."
+    );
+  }
+
+  /* Sanity check — will not block the page, only warns in DevTools. */
+  if (BASE_QZ.length > 55) {
+    console.warn(
+      "[Quiz Template] Question count is " + BASE_QZ.length +
+      ", which exceeds the 55-question maximum."
+    );
+  }
+
+  /* ============================================================
+     STORAGE IDENTITY
+     — Every quiz gets its own key automatically.
+     — The question-set fingerprint invalidates stale saves.
+     ============================================================ */
+  function slugify(str) {
+    return String(str || "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 64);
+  }
+
+  function resolveStorageBase() {
+    const explicit = String(QUIZ_CONFIG.storageKey || "").trim();
+    if (explicit) return explicit;
+    const slug = slugify(QUIZ_CONFIG.title);
+    return slug ? "quiz-" + slug : "quiz-unnamed";
+  }
+
+  /* Deterministic FNV-1a over question text, options, and answer index.
+     Explanations are intentionally excluded — editing a typo in an
+     explanation should NOT wipe the user's in-progress answers. */
+  function fingerprintQuestions(list) {
+    let h = 0x811c9dc5;
+    function feed(s) {
+      s = String(s);
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = (h * 0x01000193) >>> 0;
+      }
+    }
+    feed("n:" + list.length);
+    list.forEach(function (q) {
+      feed("\u0001" + q.q);
+      q.options.forEach(function (o) { feed("\u0002" + o); });
+      feed("\u0003" + q.answer);
+    });
+    return h.toString(16);
+  }
+
+  const STORAGE_BASE         = resolveStorageBase();
+  const STORAGE_KEY          = STORAGE_BASE + "__progress";
+  const SHUFFLE_STORAGE_KEY  = STORAGE_BASE + "__shuffle";
+  const THEME_KEY            = "quiz_template_theme_v1";   // shared across quizzes
+  const BASE_FINGERPRINT     = fingerprintQuestions(BASE_QZ);
+
+  let storageOK = true;
+  let suppressSave = false;   // set only while applying shuffle settings + reloading
+
+  /* ============================================================
+     SEEDED SHUFFLE
+     — BASE_QZ is the validated bank in source order.
+     — The saved shuffle config (keyed to BASE_FINGERPRINT) builds the
+       active QZ deterministically, so a normal refresh keeps the order.
+     ============================================================ */
+  function xmur3(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return function () {
+      h = Math.imul(h ^ (h >>> 16), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      return (h ^= h >>> 16) >>> 0;
+    };
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Separate streams per purpose so toggling one shuffle does not
+     unintentionally alter the other. */
+  function seededRng(seed, streamLabel) {
+    return mulberry32(xmur3(String(seed) + "::" + streamLabel)());
+  }
+
+  function shuffledCopy(arr, rng) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+
+  function loadShuffleConfig() {
+    const raw = safeGet(SHUFFLE_STORAGE_KEY);
+    if (!raw) return null;
+
+    let parsed;
+    try { parsed = JSON.parse(raw); }
+    catch (e) { safeRemove(SHUFFLE_STORAGE_KEY); return null; }
+
+    const ok = parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
+      parsed.version === 1 &&
+      parsed.baseFingerprint === BASE_FINGERPRINT &&
+      typeof parsed.seed === "string" && parsed.seed.length > 0 &&
+      typeof parsed.shuffleQuestions === "boolean" &&
+      typeof parsed.shuffleChoices === "boolean";
+    if (!ok) { safeRemove(SHUFFLE_STORAGE_KEY); return null; }
+
+    return {
+      version: 1,
+      baseFingerprint: parsed.baseFingerprint,
+      seed: parsed.seed,
+      shuffleQuestions: parsed.shuffleQuestions,
+      shuffleChoices: parsed.shuffleChoices
+    };
+  }
+
+  function buildActiveQuestions(config) {
+    if (!config || (!config.shuffleQuestions && !config.shuffleChoices)) {
+      return BASE_QZ;
+    }
+
+    let working = BASE_QZ;
+
+    if (config.shuffleChoices) {
+      const rng = seededRng(config.seed, "choices");
+      working = working.map(function (q) {
+        const pairs = q.options.map(function (text, idx) {
+          return { text: text, isCorrect: idx === q.answer };
+        });
+        const shuffled = shuffledCopy(pairs, rng);
+        const copy = Object.assign({}, q);
+        copy.options = shuffled.map(function (p) { return p.text; });
+        copy.answer = shuffled.findIndex(function (p) { return p.isCorrect; });
+        return copy;
+      });
+    }
+
+    if (config.shuffleQuestions) {
+      working = shuffledCopy(working, seededRng(config.seed, "questions"));
+    }
+
+    return working;
+  }
+
+  const shuffleConfig = loadShuffleConfig();
+  const SHUFFLE_QUESTIONS_ACTIVE = !!(shuffleConfig && shuffleConfig.shuffleQuestions);
+  const SHUFFLE_CHOICES_ACTIVE   = !!(shuffleConfig && shuffleConfig.shuffleChoices);
+  const QZ    = buildActiveQuestions(shuffleConfig);
+  const TOTAL = QZ.length;
+  const QUESTION_FINGERPRINT = fingerprintQuestions(QZ);
+
+  /* ============================================================
+     DOM REFERENCES
+     ============================================================ */
+  const els = {
+    quizTitle:     document.getElementById("quizTitle"),
+    quizSubtitle:  document.getElementById("quizSubtitle"),
+    statusbar:     document.getElementById("statusbar"),
+
+    quizView:      document.getElementById("quizView"),
+    emptyView:     document.getElementById("emptyView"),
+    resultsView:   document.getElementById("resultsView"),
+
+    submitBtn:     document.getElementById("submitBtn"),
+    resetBtn:      document.getElementById("resetBtn"),
+    resetBtn2:     document.getElementById("resetBtn2"),
+    themeBtn:      document.getElementById("themeBtn"),
+    backToQuizBtn: document.getElementById("backToQuizBtn"),
+
+    progressFill:  document.getElementById("progressFill"),
+    progressText:  document.getElementById("progressText"),
+    scoreText:     document.getElementById("scoreText"),
+    saveStatus:    document.getElementById("saveStatus"),
+
+    resumeBanner:  document.getElementById("resumeBanner"),
+    resumeClose:   document.getElementById("resumeClose"),
+
+    qCounter:      document.getElementById("qCounter"),
+    qStatus:       document.getElementById("qStatus"),
+    qText:         document.getElementById("qText"),
+    options:       document.getElementById("options"),
+    feedback:      document.getElementById("feedback"),
+    prevBtn:       document.getElementById("prevBtn"),
+    nextBtn:       document.getElementById("nextBtn"),
+    navigator:     document.getElementById("navigator"),
+    validationNote:document.getElementById("validationNote"),
+
+    bigScore:      document.getElementById("bigScore"),
+    scoreMessage:  document.getElementById("scoreMessage"),
+    resultsList:   document.getElementById("resultsList"),
+
+    qTopic:        document.getElementById("qTopic"),
+    topicsCard:    document.getElementById("topicsCard"),
+    topicsList:    document.getElementById("topicsList"),
+    topicResultsList: document.getElementById("topicResultsList"),
+    randomizePanel: document.getElementById("randomizePanel"),
+    shuffleQuestionsToggle: document.getElementById("shuffleQuestionsToggle"),
+    shuffleChoicesToggle:   document.getElementById("shuffleChoicesToggle"),
+    applyShuffleBtn: document.getElementById("applyShuffleBtn"),
+    shuffleStatus: document.getElementById("shuffleStatus")
+  };
+
+  /* ============================================================
+     STATE
+     ============================================================ */
+  function freshState() {
+    return {
+      answers: new Array(TOTAL).fill(null),
+      submitted: false,
+      current: 0
+    };
+  }
+
+  let state = freshState();
+  let saveTimer = null;
+  let bannerTimer = null;
+
+  /* ============================================================
+     SAFE STORAGE
+     ============================================================ */
+  function safeGet(key) {
+    try { return localStorage.getItem(key); }
+    catch (e) { storageOK = false; return null; }
+  }
+  function safeSet(key, value) {
+    try { localStorage.setItem(key, value); return true; }
+    catch (e) { storageOK = false; return false; }
+  }
+  function safeRemove(key) {
+    try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+  }
+  function ask(message) {
+    try { return window.confirm(message); }
+    catch (e) { return true; }
+  }
+
+  /* ============================================================
+     SAVE / LOAD
+     ============================================================ */
+  function saveState(silent) {
+    if (suppressSave) return false;
+    if (TOTAL === 0) return false;
+    const payload = {
+      version: 2,
+      fingerprint: QUESTION_FINGERPRINT,
+      answers: state.answers,
+      current: state.current,
+      submitted: state.submitted,
+      updatedAt: Date.now()
+    };
+    const ok = safeSet(STORAGE_KEY, JSON.stringify(payload));
+    if (!silent) showSaveStatus(ok);
+    return ok;
+  }
+
+  /* Returns: "loaded" | "empty" | "stale" */
+  function loadState() {
+    if (TOTAL === 0) return "empty";
+
+    const raw = safeGet(STORAGE_KEY);
+    if (!raw) return "empty";
+
+    let parsed;
+    try { parsed = JSON.parse(raw); }
+    catch (e) {
+      safeRemove(STORAGE_KEY);
+      state = freshState();
+      return "stale";
+    }
+
+    if (!parsed || !Array.isArray(parsed.answers)) {
+      safeRemove(STORAGE_KEY);
+      state = freshState();
+      return "stale";
+    }
+
+    /* Question set changed since this save was written → discard. */
+    if (parsed.answers.length !== TOTAL ||
+        parsed.fingerprint !== QUESTION_FINGERPRINT) {
+      safeRemove(STORAGE_KEY);
+      state = freshState();
+      return "stale";
+    }
+
+    state.answers = parsed.answers.map(function (a, i) {
+      const q = QZ[i];
+      return (typeof a === "number" && Number.isInteger(a) && a >= 0 && a < q.options.length)
+        ? a : null;
+    });
+    state.submitted = parsed.submitted === true;
+    state.current = (Number.isInteger(parsed.current) && parsed.current >= 0 && parsed.current < TOTAL)
+      ? parsed.current : 0;
+
+    return "loaded";
+  }
+
+  function showSaveStatus(ok) {
+    if (!els.saveStatus) return;
+    els.saveStatus.textContent = ok ? "✓ Saved on this device" : "⚠ Saving unavailable";
+    els.saveStatus.classList.toggle("warn", !ok);
+    els.saveStatus.classList.add("show");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      els.saveStatus.classList.remove("show");
+    }, 1800);
+  }
+
+  /* ============================================================
+     THEME
+     ============================================================ */
+  function applyTheme(theme) {
+    const t = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    const isDark = t === "dark";
+
+    if (els.themeBtn) {
+      els.themeBtn.textContent = isDark ? "☀️" : "🌙";
+      const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+      els.themeBtn.setAttribute("aria-label", label);
+      els.themeBtn.title = label;
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", isDark ? "#0f172a" : "#eef2f7");
+  }
+
+  function initTheme() {
+    const saved = safeGet(THEME_KEY);
+    applyTheme(saved === "light" ? "light" : "dark");
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const next = current === "dark" ? "light" : "dark";
+    applyTheme(next);
+    safeSet(THEME_KEY, next);
+  }
+
+  /* ============================================================
+     HELPERS
+     ============================================================ */
+  function letter(i) { return String.fromCharCode(65 + i); }
+
+  function countAnswered() {
+    return state.answers.reduce(function (n, a) { return a === null ? n : n + 1; }, 0);
+  }
+
+  function countCorrect() {
+    return QZ.reduce(function (n, q, i) {
+      return state.answers[i] === q.answer ? n + 1 : n;
+    }, 0);
+  }
+
+  function topicOf(q) {
+    return (q && typeof q.topic === "string" && q.topic.trim()) ? q.topic.trim() : "General";
+  }
+
+  /* Unique topics in first-appearance order, with live answer stats. */
+  function getTopicStats() {
+    const order = [];
+    const byName = {};
+
+    /* Topic rows and result rows keep the handout order from BASE_QZ even
+       when the questions themselves are shuffled. */
+    BASE_QZ.forEach(function (q) {
+      const name = topicOf(q);
+      if (!byName[name]) {
+        byName[name] = {
+          name: name, total: 0, answered: 0, correct: 0, remaining: 0,
+          firstIndex: -1, firstUnansweredIndex: -1
+        };
+        order.push(byName[name]);
+      }
+    });
+
+    QZ.forEach(function (q, i) {
+      const name = topicOf(q);
+      if (!byName[name]) {
+        byName[name] = {
+          name: name, total: 0, answered: 0, correct: 0, remaining: 0,
+          firstIndex: -1, firstUnansweredIndex: -1
+        };
+        order.push(byName[name]);
+      }
+      const s = byName[name];
+      if (s.firstIndex === -1) s.firstIndex = i;
+      s.total++;
+      const a = state.answers[i];
+      if (a !== null) {
+        s.answered++;
+        if (a === q.answer) s.correct++;
+      } else if (s.firstUnansweredIndex === -1) {
+        s.firstUnansweredIndex = i;
+      }
+    });
+
+    order.forEach(function (s) { s.remaining = s.total - s.answered; });
+    return order;
+  }
+
+  /* ============================================================
+     RENDER: QUESTION
+     ============================================================ */
+  function renderQuestion() {
+    if (TOTAL === 0) return;
+
+    const i = state.current;
+    const q = QZ[i];
+    const chosen = state.answers[i];
+    const answered = chosen !== null;
+
+    els.qCounter.textContent = "Question " + (i + 1) + " of " + TOTAL;
+    if (els.qTopic) {
+      els.qTopic.textContent = topicOf(q);
+      els.qTopic.hidden = false;
+    }
+    els.qText.textContent = q.q;
+
+    if (answered) {
+      const isRight = chosen === q.answer;
+      els.qStatus.textContent = isRight ? "✔ Correct" : "✘ Incorrect";
+      els.qStatus.className = "q-status " + (isRight ? "ok" : "bad");
+    } else {
+      els.qStatus.textContent = "Not answered";
+      els.qStatus.className = "q-status";
+    }
+
+    /* --- Options --- */
+    const frag = document.createDocumentFragment();
+    q.options.forEach(function (optText, idx) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option";
+      btn.dataset.index = String(idx);
+
+      const letterSpan = document.createElement("span");
+      letterSpan.className = "opt-letter";
+      letterSpan.textContent = letter(idx);
+
+      const textSpan = document.createElement("span");
+      textSpan.className = "opt-text";
+      textSpan.textContent = optText;
+
+      btn.appendChild(letterSpan);
+      btn.appendChild(textSpan);
+
+      if (answered) {
+        btn.disabled = true;
+        if (idx === q.answer) btn.classList.add("is-correct");
+        if (idx === chosen && chosen !== q.answer) btn.classList.add("is-wrong");
+      } else {
+        btn.addEventListener("click", function () { selectAnswer(idx); });
+      }
+
+      frag.appendChild(btn);
+    });
+    els.options.replaceChildren(frag);
+
+    /* --- Feedback --- */
+    if (answered) {
+      const isRight = chosen === q.answer;
+      els.feedback.hidden = false;
+      els.feedback.className = "feedback " + (isRight ? "good" : "bad");
+
+      const head = document.createElement("div");
+      head.className = "fb-head";
+      head.textContent = isRight
+        ? "✔ Correct!"
+        : "✘ Incorrect — correct answer is " + letter(q.answer) + ". " + q.options[q.answer];
+
+      const body = document.createElement("div");
+      body.className = "fb-body";
+      body.textContent = q.explanation;
+
+      els.feedback.replaceChildren(head, body);
+    } else {
+      els.feedback.hidden = true;
+      els.feedback.replaceChildren();
+      els.feedback.className = "feedback";
+    }
+
+    els.prevBtn.disabled = (i === 0);
+    els.nextBtn.disabled = (i === TOTAL - 1);
+  }
+
+  /* ============================================================
+     RENDER: TOPICS PANEL + NAVIGATOR + PROGRESS
+     ============================================================ */
+  function renderTopics() {
+    if (!els.topicsList) return;
+    if (TOTAL === 0) { els.topicsList.replaceChildren(); return; }
+
+    const currentTopic = topicOf(QZ[state.current]);
+    const frag = document.createDocumentFragment();
+
+    getTopicStats().forEach(function (s) {
+      const status = s.answered === 0 ? "Not started"
+        : (s.remaining === 0 ? "Completed" : "In progress");
+      const statusClass = s.answered === 0 ? "not-started"
+        : (s.remaining === 0 ? "completed" : "in-progress");
+      const isCurrent = s.name === currentTopic;
+      const target = s.firstUnansweredIndex !== -1 ? s.firstUnansweredIndex : s.firstIndex;
+
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "topic-row" + (isCurrent ? " is-current" : "");
+      row.dataset.topic = s.name;
+      if (isCurrent) row.setAttribute("aria-current", "true");
+
+      const top = document.createElement("span");
+      top.className = "topic-row-top";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "topic-name";
+      nameSpan.textContent = s.name;
+
+      const statusSpan = document.createElement("span");
+      statusSpan.className = "topic-status " + statusClass;
+      statusSpan.textContent = status;
+
+      top.appendChild(nameSpan);
+      top.appendChild(statusSpan);
+
+      const counts = document.createElement("div");
+      counts.className = "topic-counts";
+      counts.textContent = s.answered + " of " + s.total + " answered · " + s.correct + " correct" +
+        (s.remaining > 0 ? " · " + s.remaining + " left" : "");
+
+      const bar = document.createElement("div");
+      bar.className = "topic-progress";
+      bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", String(s.total));
+      bar.setAttribute("aria-valuenow", String(s.answered));
+      bar.setAttribute("aria-label", s.name + ": " + s.answered + " of " + s.total + " answered");
+
+      const fill = document.createElement("div");
+      fill.className = "topic-progress-fill";
+      fill.style.width = (s.total ? (s.answered / s.total) * 100 : 0) + "%";
+      bar.appendChild(fill);
+
+      row.appendChild(top);
+      row.appendChild(counts);
+      row.appendChild(bar);
+      row.addEventListener("click", function () { gotoQuestion(target); });
+      frag.appendChild(row);
+    });
+
+    els.topicsList.replaceChildren(frag);
+  }
+
+  function renderNavigator() {
+    if (TOTAL === 0) { els.navigator.replaceChildren(); return; }
+
+    const frag = document.createDocumentFragment();
+
+    QZ.forEach(function (q, i) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nav-btn";
+      btn.textContent = String(i + 1);
+      btn.setAttribute("aria-label", "Go to question " + (i + 1));
+
+      if (i === state.current) btn.classList.add("current");
+
+      const a = state.answers[i];
+      if (a === null) btn.classList.add("blank");
+      else btn.classList.add(a === q.answer ? "ok" : "bad");
+
+      btn.addEventListener("click", function () { gotoQuestion(i); });
+      frag.appendChild(btn);
+    });
+
+    els.navigator.replaceChildren(frag);
+  }
+
+  function renderProgress() {
+    const answered = countAnswered();
+    const pct = TOTAL ? (answered / TOTAL) * 100 : 0;
+    els.progressFill.style.width = pct + "%";
+    els.progressText.textContent = answered + " / " + TOTAL + " answered";
+
+    if (state.submitted && TOTAL > 0) {
+      els.scoreText.hidden = false;
+      els.scoreText.textContent = "Score: " + countCorrect() + " / " + TOTAL;
+    } else {
+      els.scoreText.hidden = true;
+    }
+  }
+
+  function renderHeaderButtons() {
+    els.submitBtn.textContent = state.submitted ? "View Results" : "Submit Answers";
+    els.submitBtn.disabled = (TOTAL === 0);
+  }
+
+  function renderQuiz() {
+    renderQuestion();
+    renderTopics();
+    renderNavigator();
+    renderProgress();
+    renderHeaderButtons();
+  }
+
+  function renderShuffleControls() {
+    if (els.shuffleQuestionsToggle) els.shuffleQuestionsToggle.checked = SHUFFLE_QUESTIONS_ACTIVE;
+    if (els.shuffleChoicesToggle) els.shuffleChoicesToggle.checked = SHUFFLE_CHOICES_ACTIVE;
+    if (els.shuffleStatus) {
+      if (SHUFFLE_QUESTIONS_ACTIVE && SHUFFLE_CHOICES_ACTIVE) {
+        els.shuffleStatus.textContent = "Questions + choices shuffled";
+        els.shuffleStatus.hidden = false;
+      } else if (SHUFFLE_QUESTIONS_ACTIVE) {
+        els.shuffleStatus.textContent = "Questions shuffled";
+        els.shuffleStatus.hidden = false;
+      } else if (SHUFFLE_CHOICES_ACTIVE) {
+        els.shuffleStatus.textContent = "Choices shuffled";
+        els.shuffleStatus.hidden = false;
+      } else {
+        els.shuffleStatus.textContent = "";
+        els.shuffleStatus.hidden = true;
+      }
+    }
+  }
+
+  function applyShuffleSettings() {
+    const wantQuestions = !!(els.shuffleQuestionsToggle && els.shuffleQuestionsToggle.checked);
+    const wantChoices = !!(els.shuffleChoicesToggle && els.shuffleChoicesToggle.checked);
+
+    if (state.answers.some(function (a) { return a !== null; })) {
+      const ok = ask(
+        "Applying these shuffle settings starts a fresh attempt and clears your current answers.\n\nContinue?"
+      );
+      if (!ok) {
+        renderShuffleControls();
+        return;
+      }
+    }
+
+    const config = {
+      version: 1,
+      baseFingerprint: BASE_FINGERPRINT,
+      seed: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2),
+      shuffleQuestions: wantQuestions,
+      shuffleChoices: wantChoices
+    };
+    safeSet(SHUFFLE_STORAGE_KEY, JSON.stringify(config));
+    suppressSave = true;
+    safeRemove(STORAGE_KEY);
+    window.location.reload();
+  }
+
+  /* ============================================================
+     ACTIONS
+     ============================================================ */
+  function gotoQuestion(index) {
+    if (TOTAL === 0) return;
+    if (!Number.isInteger(index) || index < 0 || index >= TOTAL) return;
+    state.current = index;
+    saveState();
+    renderQuestion();
+    renderTopics();
+    renderNavigator();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function selectAnswer(optionIndex) {
+    if (TOTAL === 0 || state.submitted) return;
+    if (state.current < 0 || state.current >= TOTAL) return;
+
+    const q = QZ[state.current];
+    if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= q.options.length) return;
+
+    /* Answers lock once chosen — immediate feedback is final. */
+    if (state.answers[state.current] !== null) return;
+
+    state.answers[state.current] = optionIndex;
+    saveState();
+
+    renderQuestion();
+    renderTopics();
+    renderNavigator();
+    renderProgress();
+  }
+
+  function submitQuiz() {
+    if (TOTAL === 0) return;
+
+    const unanswered = TOTAL - countAnswered();
+
+    if (unanswered > 0) {
+      const ok = ask(
+        "You have " + unanswered + " unanswered question" + (unanswered === 1 ? "" : "s") +
+        ".\n\nSubmit anyway?"
+      );
+      if (!ok) return;
+    } else {
+      if (!ask("Submit your answers and view your results?")) return;
+    }
+
+    state.submitted = true;
+    saveState();
+    renderHeaderButtons();
+    renderProgress();
+    showResultsView();
+  }
+
+  function resetQuiz() {
+    if (!ask("Reset the quiz?\n\nThis clears all answers, your score, and the saved data on this device.")) return;
+
+    state = freshState();
+    safeRemove(STORAGE_KEY);
+
+    if (els.resumeBanner) els.resumeBanner.hidden = true;
+    clearTimeout(bannerTimer);
+
+    if (TOTAL === 0) {
+      showView("empty");
+      return;
+    }
+    renderQuiz();
+    showView("quiz");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ============================================================
+     VIEW SWITCHING
+     ============================================================ */
+  function showView(name) {
+    els.quizView.hidden    = name !== "quiz";
+    els.emptyView.hidden   = name !== "empty";
+    els.resultsView.hidden = name !== "results";
+    els.statusbar.hidden   = name === "empty";
+  }
+
+  function showResultsView() {
+    renderResults();
+    showView("results");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ============================================================
+     RENDER: RESULTS
+     ============================================================ */
+  function renderTopicResults(passMark) {
+    if (!els.topicResultsList) return;
+
+    const stats = getTopicStats();
+    if (stats.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "topic-result-answered";
+      empty.textContent = "No questions.";
+      els.topicResultsList.replaceChildren(empty);
+      return;
+    }
+
+    let lowestPct = null;
+    stats.forEach(function (s) {
+      s.pct = s.total ? Math.round((s.correct / s.total) * 100) : 0;
+      if (lowestPct === null || s.pct < lowestPct) lowestPct = s.pct;
+    });
+
+    /* A perfect sweep needs no "Focus next" flag. */
+    const assignFocus = lowestPct < 100;
+    let focusAssigned = false;
+    const frag = document.createDocumentFragment();
+
+    stats.forEach(function (s) {
+      const isFocus = assignFocus && !focusAssigned && s.pct === lowestPct;
+      if (isFocus) focusAssigned = true;
+
+      const row = document.createElement("div");
+      row.className = "topic-result-row";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "topic-result-name";
+      nameSpan.textContent = s.name;
+
+      const scoreSpan = document.createElement("span");
+      scoreSpan.className = "topic-result-score";
+      scoreSpan.textContent = s.correct + "/" + s.total + " · " + s.pct + "%";
+
+      const answeredSpan = document.createElement("span");
+      answeredSpan.className = "topic-result-answered";
+      answeredSpan.textContent = s.answered + "/" + s.total + " answered";
+
+      row.appendChild(nameSpan);
+      row.appendChild(scoreSpan);
+      row.appendChild(answeredSpan);
+
+      if (s.pct < passMark) {
+        const review = document.createElement("span");
+        review.className = "topic-flag review";
+        review.textContent = "Review";
+        row.appendChild(review);
+      }
+      if (isFocus) {
+        const focus = document.createElement("span");
+        focus.className = "topic-flag focus";
+        focus.textContent = "Focus next";
+        row.appendChild(focus);
+      }
+
+      frag.appendChild(row);
+    });
+
+    els.topicResultsList.replaceChildren(frag);
+  }
+
+  function renderResults() {
+    const correct = countCorrect();
+    const pct = TOTAL ? Math.round((correct / TOTAL) * 100) : 0;
+    const passMark = Number.isFinite(QUIZ_CONFIG.passMark) ? QUIZ_CONFIG.passMark : 75;
+
+    els.bigScore.textContent = correct + " / " + TOTAL;
+
+    let msg;
+    if (pct === 100)               msg = "Perfect score! You have mastered this set. 🏆";
+    else if (pct >= 90)            msg = pct + "% — Outstanding! You're well prepared.";
+    else if (pct >= passMark)      msg = pct + "% — Passed. Review the few items you missed.";
+    else if (pct >= passMark - 15) msg = pct + "% — Almost there. Re-read the missed items.";
+    else                           msg = pct + "% — Keep studying and try again.";
+
+    els.scoreMessage.textContent = msg;
+
+    renderTopicResults(passMark);
+
+    const frag = document.createDocumentFragment();
+
+    QZ.forEach(function (q, i) {
+      const chosen = state.answers[i];
+      const isRight = chosen === q.answer;
+
+      const item = document.createElement("div");
+      item.className = "result-item " + (isRight ? "ok" : "bad");
+
+      /* Header row */
+      const head = document.createElement("div");
+      head.className = "res-head";
+
+      const numSpan = document.createElement("span");
+      numSpan.textContent = "Question " + (i + 1);
+
+      const badge = document.createElement("span");
+      badge.className = "badge " + (isRight ? "ok" : "bad");
+      if (chosen === null) badge.textContent = "Not answered";
+      else badge.textContent = isRight ? "Correct" : "Incorrect";
+
+      head.appendChild(numSpan);
+      head.appendChild(badge);
+
+      /* Question text */
+      const qText = document.createElement("div");
+      qText.className = "res-q";
+      qText.textContent = q.q;
+
+      /* Options */
+      const ul = document.createElement("ul");
+      ul.className = "res-opts";
+
+      q.options.forEach(function (optText, idx) {
+        const li = document.createElement("li");
+        const isAnswer = idx === q.answer;
+        const isPick = idx === chosen;
+
+        if (isAnswer) li.classList.add("correct");
+        if (isPick && !isAnswer) li.classList.add("wrong");
+        if (isPick) li.classList.add("chosen");
+
+        let suffix = "";
+        if (isAnswer && isPick) suffix = "  ← your answer ✔";
+        else if (isAnswer) suffix = "  ← correct answer";
+        else if (isPick) suffix = "  ← your answer ✘";
+
+        li.textContent = letter(idx) + ". " + optText + suffix;
+        ul.appendChild(li);
+      });
+
+      /* Explanation */
+      const exp = document.createElement("div");
+      exp.className = "res-exp";
+      exp.textContent = "Explanation: " + q.explanation;
+
+      item.appendChild(head);
+      item.appendChild(qText);
+      item.appendChild(ul);
+      item.appendChild(exp);
+      frag.appendChild(item);
+    });
+
+    els.resultsList.replaceChildren(frag);
+  }
+
+  /* ============================================================
+     EVENT WIRING
+     ============================================================ */
+  els.prevBtn.addEventListener("click", function () { gotoQuestion(state.current - 1); });
+  els.nextBtn.addEventListener("click", function () { gotoQuestion(state.current + 1); });
+
+  els.submitBtn.addEventListener("click", function () {
+    if (TOTAL === 0) return;
+    if (state.submitted) showResultsView();
+    else submitQuiz();
+  });
+
+  els.resetBtn.addEventListener("click", resetQuiz);
+  els.resetBtn2.addEventListener("click", resetQuiz);
+  els.themeBtn.addEventListener("click", toggleTheme);
+
+  els.backToQuizBtn.addEventListener("click", function () {
+    if (TOTAL === 0) { showView("empty"); return; }
+    renderQuiz();
+    showView("quiz");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  if (els.applyShuffleBtn) {
+    els.applyShuffleBtn.addEventListener("click", applyShuffleSettings);
+  }
+
+  els.resumeClose.addEventListener("click", function () {
+    els.resumeBanner.hidden = true;
+    clearTimeout(bannerTimer);
+  });
+
+  /* Keyboard shortcuts: ← / → navigate, 1-4 or A-D select */
+  document.addEventListener("keydown", function (e) {
+    if (TOTAL === 0) return;
+    if (els.quizView.hidden) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    const key = e.key.toLowerCase();
+
+    if (key === "arrowleft")  { e.preventDefault(); gotoQuestion(state.current - 1); return; }
+    if (key === "arrowright") { e.preventDefault(); gotoQuestion(state.current + 1); return; }
+
+    let idx = "1234".indexOf(key);
+    if (idx === -1) idx = "abcd".indexOf(key);
+
+    if (idx >= 0 && idx < QZ[state.current].options.length) {
+      e.preventDefault();
+      selectAnswer(idx);
+    }
+  });
+
+  /* Flush progress when the page is hidden or closed. */
+  window.addEventListener("pagehide", function () { saveState(true); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") saveState(true);
+  });
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  function applyConfig() {
+    document.title = QUIZ_CONFIG.title + " — Quiz Reviewer";
+    if (els.quizTitle) els.quizTitle.textContent = QUIZ_CONFIG.title;
+
+    if (els.quizSubtitle) {
+      const sub = (QUIZ_CONFIG.subtitle || "").trim();
+      els.quizSubtitle.textContent = sub;
+      els.quizSubtitle.hidden = sub === "";
+    }
+  }
+
+  function showBanner(message, ms) {
+    if (!els.resumeBanner) return;
+    const span = els.resumeBanner.querySelector("span");
+    if (span) span.textContent = message;
+    els.resumeBanner.hidden = false;
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () {
+      els.resumeBanner.hidden = true;
+    }, ms || 8000);
+  }
+
+  function init() {
+    initTheme();
+    applyConfig();
+    renderShuffleControls();
+
+    /* Visible in DevTools — confirms which key this quiz is using
+       and whether the question count rules are satisfied. */
+    console.info(
+      "[Quiz Template] title=\"" + QUIZ_CONFIG.title + "\" · " +
+      "storageKey=" + STORAGE_KEY + " · " +
+      "questions=" + TOTAL + " · " +
+      "fingerprint=" + QUESTION_FINGERPRINT
+    );
+
+    /* Surface skipped/invalid questions to the template author. */
+    if (VALIDATION.skipped > 0 && els.validationNote) {
+      els.validationNote.hidden = false;
+      els.validationNote.textContent =
+        "⚠ " + VALIDATION.skipped + " question(s) skipped — check the QUESTIONS array (see console).";
+    }
+
+    /* Template mode: nothing to quiz yet. */
+    if (TOTAL === 0) {
+      els.submitBtn.disabled = true;
+      showView("empty");
+      return;
+    }
+
+    const loadResult = loadState();
+    renderQuiz();
+
+    if (state.submitted) showResultsView();
+    else showView("quiz");
+
+    if (loadResult === "stale") {
+      showBanner("Question set changed — previous saved progress was cleared.", 6500);
+    } else if (loadResult === "loaded") {
+      showBanner("↺ Resumed your saved progress from this device.", 8000);
+    }
+
+    if (!storageOK) showSaveStatus(false);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
