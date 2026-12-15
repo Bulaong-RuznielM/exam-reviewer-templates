@@ -21,6 +21,7 @@ This repository contains reusable templates, examples, and validation tools. Gen
 | `examples/exam-qa/exam_template_RPH_PREFINALS_filled.py` | Historical filled example of the legacy exam-Q&A template. |
 | `tools/validate_templates.py` | Syntax, import-safety, hash, and smoke-build checks. |
 | `tools/sync_canonical.py` | Compares canonical templates with the OpenCode skill bundles. |
+| `docs/past-paper-quiz-workflow.md` | Workflow and verification checklist for building quizzes from past exam papers. |
 | `output/` | Local generated PDFs (ignored by Git except `.gitkeep`). |
 | `archive/` | Local-only legacy copies (ignored by Git). |
 
@@ -51,6 +52,19 @@ Set the metadata constants at the top of `templates/reviewer-pdf/exam_reviewer_t
 ### Quiz website
 
 Copy `templates/quiz/EXAM_Quiz_Template.html`, edit `QUIZ_CONFIG` and `QUESTIONS` (up to 55 questions; each needs `q`, `options`, 0-based `answer`, `explanation`, and `topic`), and open the file in a browser. Do not edit the quiz engine below the AI edit zone.
+
+**Past-paper source rules.** When questions come from previous exams:
+
+- Keep each valid past question and its choices verbatim, including original grammar and typos.
+- Verify the answer key against the handouts, never the circled/highlighted marks alone.
+- The tested fact itself must also be in the cited handout. A key that is true in general but absent from the handout is not enough — re-source the item or drop and replace it from the same topic. Never explain around a gap.
+- Image-only PDFs need careful visual/OCR reading. Never guess clipped question numbers, missing text, or figure data; drop an item that depends on something unreadable.
+- Balance the total by handout/topic, not by period. Equal-by-handout naturally gives a period with two handouts more items than a one-handout period.
+- Keep exam provenance in the payload (`source`/`origin`) for audit; students see only the topic badge.
+- Run a fresh read-only fact-check that requires a handout quote for both the key and the tested fact. Heuristic grounding/key flags are triage only — never rewrite an explanation just to satisfy them.
+- Finish with the delivered-HTML assertions and browser checks, including an all-correct pass under both shuffle modes (N/N, all topics 100%, no “Focus next”, canonical topic order).
+
+See [`docs/past-paper-quiz-workflow.md`](docs/past-paper-quiz-workflow.md) for the full workflow and retrofit steps.
 
 ### Exam Q&A PDF
 

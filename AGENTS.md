@@ -14,6 +14,7 @@ before editing anything.
 | Formal report PDF | `templates/report/formal/PY_to_PDF.py` | Fill `build_story()`; set `OUTPUT_FILENAME`; read section 6 rules first |
 | Own-design report PDF | `templates/report/skeleton/PY_to_PDF.py` | Fill `TODO(content)` / `TODO(design)` points in `build_story()` |
 | Historical filled example | `examples/exam-qa/exam_template_RPH_PREFINALS_filled.py` | Reference only; do not treat as a template |
+| Past-paper quiz workflow | `docs/past-paper-quiz-workflow.md` | Source rules, independent fact-check, shuffle proof, legacy retrofit |
 
 `MANIFEST.json` lists the same files with hashes, purposes, and entry points.
 `tools/sync_canonical.py` compares the reviewer/quiz templates against the
@@ -33,8 +34,12 @@ OpenCode skill bundles (`reviewer-pdf`, `quiz-generator`).
   reference option letters in explanations (choices can shuffle).
 - Past-exam questions stay verbatim (stem + choices); the answer key is
   verified against the handout, never copied blindly from a circled mark.
-  Provenance (`source`/`origin`) is audit metadata only — students see the
-  topic badge, not exam provenance.
+  The tested fact itself must be in the cited handout — a true-in-general key
+  with no handout support is `NOT FOUND` and must be re-sourced or dropped,
+  not explained around. Image-only PDFs need visual/OCR inventory; never
+  guess clipped numbers, missing text, or figure data. Balance by
+  handout/topic, not by period. Provenance (`source`/`origin`) is audit
+  metadata only — students see the topic badge, not exam provenance.
 - Report prose: every fact traces to a source; no shipped placeholders;
   verify numbers, names, and dates against the brief/source document.
 
@@ -50,6 +55,12 @@ git status --short
 reviewer and exam-Q&A templates into a temp folder (nothing is written to
 the repo). Report exact commands, exit codes, and output paths — never
 claim a build succeeded without evidence.
+
+For a filled quiz, also run the source-grounding checks in
+`docs/past-paper-quiz-workflow.md`: a fresh read-only verifier quotes the
+handout for both the key and the tested fact; heuristic grounding/key flags
+are triaged against the handout, never auto-applied; the final browser pass
+includes an all-correct run under both shuffle modes.
 
 ## Known caveats
 

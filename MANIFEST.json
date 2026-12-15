@@ -5,20 +5,60 @@
   "notes": "Hashes are over LF-normalised bytes. Generated outputs under output/ and the local .venv are not tracked.",
   "files": [
     {
-      "path": "templates/reviewer-pdf/exam_reviewer_template.py",
-      "purpose": "Reviewer PDF generator (study reviewer)",
-      "entrypoint": "generate_reviewer_pdf / main",
-      "status": "canonical",
-      "bytes_normalised": 12118,
-      "sha256": "89ca5f4592fc3647da8adf7da236da027e88b8ebe4810912219a21ebb28755eb"
+      "path": ".gitignore",
+      "purpose": "Git ignore rules",
+      "entrypoint": "",
+      "status": "config",
+      "bytes_normalised": 265,
+      "sha256": "56219c5097487ed8742d941fb705f6eb96ea1473050489b5b098c26c5edd6f7e"
     },
     {
-      "path": "templates/quiz/EXAM_Quiz_Template.html",
-      "purpose": "Interactive quiz website template",
-      "entrypoint": "QUIZ_CONFIG + QUESTIONS (edit zone only)",
-      "status": "canonical",
-      "bytes_normalised": 70285,
-      "sha256": "63d1ea9d4225110b248a7fe062b497482f72c11297639854afb04947a253c522"
+      "path": "AGENTS.md",
+      "purpose": "AI-agent operating map",
+      "entrypoint": "",
+      "status": "doc",
+      "bytes_normalised": 4288,
+      "sha256": "f3a910dc37022260d2fa78951bbb42b745eee904a7c77468ad267f32123d606b"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Human-readable project overview",
+      "entrypoint": "",
+      "status": "doc",
+      "bytes_normalised": 5434,
+      "sha256": "68b0376ede8c266bee68724ef66dbdf9e5a840c13a731666529c9a0a479aa67a"
+    },
+    {
+      "path": "docs/past-paper-quiz-workflow.md",
+      "purpose": "Past-paper quiz workflow and verification checklist",
+      "entrypoint": "",
+      "status": "doc",
+      "bytes_normalised": 6726,
+      "sha256": "410167915368e97729e56a6ec5a50921dfc8e5bf3c89a62577deaaf0676b184c"
+    },
+    {
+      "path": "docs/report-rules.md",
+      "purpose": "Report writing rules summary",
+      "entrypoint": "",
+      "status": "doc",
+      "bytes_normalised": 1331,
+      "sha256": "c148f03db62ecf6455b69c08d49024433ec9766b01fb478dd90f762196d4235d"
+    },
+    {
+      "path": "examples/exam-qa/exam_template_RPH_PREFINALS_filled.py",
+      "purpose": "Historical filled exam-Q&A example",
+      "entrypoint": "__main__",
+      "status": "example",
+      "bytes_normalised": 27128,
+      "sha256": "6380a6be9083e1aacf19aef9a74d2af4afb3a71ef1e237aa36a211db9e50946a"
+    },
+    {
+      "path": "requirements.txt",
+      "purpose": "Python dependencies",
+      "entrypoint": "",
+      "status": "config",
+      "bytes_normalised": 39,
+      "sha256": "c6f7faed1b86e19bc5842f64ffaa78b8133ecabd825519795cfbd47b870ca5cd"
     },
     {
       "path": "templates/exam-qa/exam_template.py",
@@ -27,6 +67,14 @@
       "status": "canonical-fixed",
       "bytes_normalised": 8395,
       "sha256": "8b9b851429270bffa97c4ecab655c5992750990c1a831830958d3dc45a069131"
+    },
+    {
+      "path": "templates/quiz/EXAM_Quiz_Template.html",
+      "purpose": "Interactive quiz website template",
+      "entrypoint": "QUIZ_CONFIG + QUESTIONS (edit zone only)",
+      "status": "canonical",
+      "bytes_normalised": 70883,
+      "sha256": "2a44923a962674193a2e1acbe1721e1718491fc5c424dce4664aa1cf579eea73"
     },
     {
       "path": "templates/report/formal/PY_to_PDF.py",
@@ -45,20 +93,12 @@
       "sha256": "3ece976f1207f105c7ec1e4cb421aaa934b0204f1e281cd77df42668e01f4c55"
     },
     {
-      "path": "examples/exam-qa/exam_template_RPH_PREFINALS_filled.py",
-      "purpose": "Historical filled exam-Q&A example",
-      "entrypoint": "__main__",
-      "status": "example",
-      "bytes_normalised": 27128,
-      "sha256": "6380a6be9083e1aacf19aef9a74d2af4afb3a71ef1e237aa36a211db9e50946a"
-    },
-    {
-      "path": "tools/validate_templates.py",
-      "purpose": "Template validation and smoke builds",
-      "entrypoint": "main",
-      "status": "tool",
-      "bytes_normalised": 9277,
-      "sha256": "61251bb9f2d0cd92c19910f3c43c4979ab658b62897e835ec51667918114c38f"
+      "path": "templates/reviewer-pdf/exam_reviewer_template.py",
+      "purpose": "Reviewer PDF generator (study reviewer)",
+      "entrypoint": "generate_reviewer_pdf / main",
+      "status": "canonical",
+      "bytes_normalised": 12118,
+      "sha256": "89ca5f4592fc3647da8adf7da236da027e88b8ebe4810912219a21ebb28755eb"
     },
     {
       "path": "tools/sync_canonical.py",
@@ -69,44 +109,12 @@
       "sha256": "fedb0cd7b0643ac80d1b34dd2ccd44e40b97d46da62ac03b2629fde3f1fc9725"
     },
     {
-      "path": "README.md",
-      "purpose": "Human-readable project overview",
-      "entrypoint": "",
-      "status": "doc",
-      "bytes_normalised": 3895,
-      "sha256": "4227e94736351a628567d5ec32583688d530e1914ccb3eee99dcd591c384582c"
-    },
-    {
-      "path": "AGENTS.md",
-      "purpose": "AI-agent operating map",
-      "entrypoint": "",
-      "status": "doc",
-      "bytes_normalised": 3486,
-      "sha256": "5da14e1750939d2d76a2a459b47c0c69261c285c1416cbf58a3c9a12f5ef87aa"
-    },
-    {
-      "path": "docs/report-rules.md",
-      "purpose": "Report writing rules summary",
-      "entrypoint": "",
-      "status": "doc",
-      "bytes_normalised": 1331,
-      "sha256": "c148f03db62ecf6455b69c08d49024433ec9766b01fb478dd90f762196d4235d"
-    },
-    {
-      "path": "requirements.txt",
-      "purpose": "Python dependencies",
-      "entrypoint": "",
-      "status": "config",
-      "bytes_normalised": 39,
-      "sha256": "c6f7faed1b86e19bc5842f64ffaa78b8133ecabd825519795cfbd47b870ca5cd"
-    },
-    {
-      "path": ".gitignore",
-      "purpose": "Git ignore rules",
-      "entrypoint": "",
-      "status": "config",
-      "bytes_normalised": 265,
-      "sha256": "56219c5097487ed8742d941fb705f6eb96ea1473050489b5b098c26c5edd6f7e"
+      "path": "tools/validate_templates.py",
+      "purpose": "Template validation and smoke builds",
+      "entrypoint": "main",
+      "status": "tool",
+      "bytes_normalised": 9277,
+      "sha256": "61251bb9f2d0cd92c19910f3c43c4979ab658b62897e835ec51667918114c38f"
     }
   ]
 }
