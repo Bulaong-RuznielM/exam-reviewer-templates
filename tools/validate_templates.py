@@ -1,4 +1,4 @@
-"""Validate the PY-To-PDF templates without writing into the repo.
+"""Validate the exam-reviewer-templates without writing into the repo.
 
 Checks, in order:
   1. Canonical files exist and match MANIFEST.json hashes (when present).

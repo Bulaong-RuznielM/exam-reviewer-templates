@@ -1,7 +1,7 @@
-# AGENTS.md — PY-To-PDF operating map
+# AGENTS.md — exam-reviewer-templates operating map
 
-This folder is the canonical local workspace and Git worktree for the private
-`Bulaong-RuznielM/PY-To-PDF` repository. Read this file and `MANIFEST.json`
+This folder is the canonical local workspace and Git worktree for the public
+`Bulaong-RuznielM/exam-reviewer-templates` repository. Read this file and `MANIFEST.json`
 before editing anything.
 
 ## Canonical map

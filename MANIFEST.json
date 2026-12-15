@@ -1,7 +1,7 @@
 {
-  "name": "PY-To-PDF",
-  "remote": "https://github.com/Bulaong-RuznielM/PY-To-PDF.git",
-  "visibility": "private",
+  "name": "exam-reviewer-templates",
+  "remote": "https://github.com/Bulaong-RuznielM/exam-reviewer-templates.git",
+  "visibility": "public",
   "notes": "Hashes are over LF-normalised bytes. Generated outputs under output/ and the local .venv are not tracked.",
   "files": [
     {
@@ -57,8 +57,8 @@
       "purpose": "Template validation and smoke builds",
       "entrypoint": "main",
       "status": "tool",
-      "bytes_normalised": 9273,
-      "sha256": "cf80799371de603f05167be37a673fe74d70a9ca740e43f44a1dd10822ba1815"
+      "bytes_normalised": 9277,
+      "sha256": "61251bb9f2d0cd92c19910f3c43c4979ab658b62897e835ec51667918114c38f"
     },
     {
       "path": "tools/sync_canonical.py",
@@ -73,16 +73,16 @@
       "purpose": "Human-readable project overview",
       "entrypoint": "",
       "status": "doc",
-      "bytes_normalised": 3881,
-      "sha256": "d42b995ec0236ecebf1c04da091ec66a5952d3da1035927b2931e9ec18c02638"
+      "bytes_normalised": 3895,
+      "sha256": "4227e94736351a628567d5ec32583688d530e1914ccb3eee99dcd591c384582c"
     },
     {
       "path": "AGENTS.md",
       "purpose": "AI-agent operating map",
       "entrypoint": "",
       "status": "doc",
-      "bytes_normalised": 3459,
-      "sha256": "6c6948ad609b10dcc2d6dfd8e10b4a9d455a83063523f317843f16e1237fd28b"
+      "bytes_normalised": 3486,
+      "sha256": "5da14e1750939d2d76a2a459b47c0c69261c285c1416cbf58a3c9a12f5ef87aa"
     },
     {
       "path": "docs/report-rules.md",
