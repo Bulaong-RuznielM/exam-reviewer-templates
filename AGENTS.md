@@ -26,8 +26,11 @@ the OpenCode skill bundles (`reviewer-pdf`, `quiz-generator`, `exam-qa-pdf`).
   Never edit `archive/`, `dist/`, `output/`, `.venv/`, or `.git/`.
 - One canonical copy per template. Do not reintroduce root-level duplicates
   or a manual “SEND THIS” folder; generate share bundles when needed.
-- Generated PDFs go to `output/reviewer/`, `output/exam-qa/`, or
-  `output/reports/`. They are gitignored — never commit them.
+- Repo-local template builds go to `output/reviewer/`, `output/exam-qa/`, or
+  `output/reports/`. They are gitignored - never commit them. Final college
+  deliverables instead go under the year/term/period tree: quizzes in
+  `EXAMS\REVIEWERS\` and Exam Q&A PDFs in their own `EXAMS\EXAM_QA\` folder
+  beside `REVIEWERS` and `HANDOUTS` (not on the Desktop by default).
 - Quiz payloads: JSON first, inject with the skill/build tooling. Every
   question needs `q`, `options` (exactly 4, bare text), 0-based `answer`,
   `explanation`, and a human-readable `topic`. Maximum 55 questions. Never
@@ -59,8 +62,12 @@ claim a build succeeded without evidence.
 For a filled quiz, also run the source-grounding checks in
 `docs/past-paper-quiz-workflow.md`: a fresh read-only verifier quotes the
 handout for both the key and the tested fact; heuristic grounding/key flags
-are triaged against the handout, never auto-applied; the final browser pass
-includes an all-correct run under both shuffle modes.
+are triaged against the handout, never auto-applied. Run the bundled
+`quiz-generator/scripts/verify_delivered_quiz.py` on the delivered HTML and
+`browser_check_quiz.js` on the delivered flow (canonical and both-shuffle
+all-correct sweeps, reload/resume, clean console). For a sibling Exam Q&A
+payload/PDF, run `exam-qa-pdf/scripts/audit_examqa_payload.py` and
+`gate_exam_qa.py`.
 
 ## Known caveats
 

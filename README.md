@@ -90,7 +90,9 @@ Drive it from JSON with the script's CLI (the reusable `exam-qa-pdf` skill wraps
 }
 ```
 
-Without `--out`, the filename is `<subject>_<year>_<term>_<type>.pdf` (slug-sanitised and length-capped for Windows) under `output/exam-qa/`; point `--out` at an existing folder to drop the auto-named file there. A payload can also be a bare question list or `{"meta": ..., "questions": [...]}`. CLI metadata flags (`--subject`, `--year`, `--term`, `--type`, `--handouts`) override payload/module values, so a metadata-free question list builds from flags alone. `validate_questions()` and `--no-validate` cover programmatic callers.
+Without `--out`, the filename is `<subject>_<year>_<term>_<type>.pdf` (slug-sanitised and length-capped for Windows) under `output/exam-qa/`; point `--out` at an existing folder to drop the auto-named file there. A payload can also be a bare question list or `{"meta": ..., "questions": [...]}`. CLI metadata flags (`--subject`, `--year`, `--term`, `--type`, `--handouts`) override payload/module values, so a metadata-free question list builds from flags alone. `validate_questions()` and `--no-validate()` cover programmatic callers.
+
+For college study deliverables, follow the same year/term/period tree as the quizzes: write final Exam Q&A PDFs under `<YEAR>\<TERM>\<PERIOD>\EXAMS\EXAM_QA\` — its own folder beside `REVIEWERS` and `HANDOUTS` (cumulative FINALS reviewers go under `FINALS\EXAMS\EXAM_QA\`) — and keep `output/exam-qa/` as the repo-local build default only. The `exam-qa-pdf` skill bundles `scripts/extract_exam_pages.py` and `scripts/audit_examqa_payload.py` for the workflow.
 
 ### Reports
 
