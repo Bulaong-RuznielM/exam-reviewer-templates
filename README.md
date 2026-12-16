@@ -1,6 +1,10 @@
 # exam-reviewer-templates
 
-Templates and tools for generating study and formal documents with ReportLab and plain HTML:
+> [!WARNING]
+> **Personal study repository — not a general-purpose toolkit.**
+> This repository is **purely for my own study use**. Everything here — templates, scripts, workflows, naming conventions, and validation assumptions — was made specifically for **myself**, my subjects, my curriculum, and my local setup. **The templates might not work for your use case** without changes. You are welcome to read or adapt them, but no compatibility, support, or fitness for other workflows is promised. Use at your own risk.
+
+Templates and tools I use for generating study and formal documents with ReportLab and plain HTML:
 
 - **Reviewer PDFs** — print-ready study reviewers built from handout sections.
 - **Exam Q&A PDFs** — legacy two-column question papers with answers.
@@ -103,4 +107,4 @@ Both report templates write to `output/reports/` by default.
 
 ## Study notice
 
-Personal study collection. Templates are provided as-is for study-reviewer generation. Handout-derived and past-exam content remains the property of its original owners; no open-source license is granted by this repository.
+Personal study collection — built for and by myself. Templates and tools are provided as-is for my study-reviewer workflow and might not work for your use case without modification. Handout-derived and past-exam content remains the property of its original owners; no open-source license is granted by this repository.

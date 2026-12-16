@@ -25,8 +25,8 @@
       "purpose": "Human-readable project overview",
       "entrypoint": "",
       "status": "doc",
-      "bytes_normalised": 8126,
-      "sha256": "ba081cf30aade1574b1676ca5ab797b93f1a86772bd89ed20afcada86c2d74e4"
+      "bytes_normalised": 8756,
+      "sha256": "84680fcfa8c3b1bb9788da1bf2ec7f215b9dfd2dd33bebccb5f557587eaa40e8"
     },
     {
       "path": "docs/past-paper-quiz-workflow.md",
