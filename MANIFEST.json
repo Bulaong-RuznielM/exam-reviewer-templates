@@ -17,24 +17,24 @@
       "purpose": "AI-agent operating map",
       "entrypoint": "",
       "status": "doc",
-      "bytes_normalised": 4901,
-      "sha256": "36b0ff93191c3914a70b460edfb5103684915ddc8a65b297ed3f6fb79575bfa8"
+      "bytes_normalised": 5137,
+      "sha256": "12981744f9b9d649989f550355654aa8bd64c81e61a4062b622a98bca6405c4b"
     },
     {
       "path": "README.md",
       "purpose": "Human-readable project overview",
       "entrypoint": "",
       "status": "doc",
-      "bytes_normalised": 8756,
-      "sha256": "84680fcfa8c3b1bb9788da1bf2ec7f215b9dfd2dd33bebccb5f557587eaa40e8"
+      "bytes_normalised": 9209,
+      "sha256": "4f9d08823daf8b03171eb7bda76c992449ac80120cb1983d882f721a4c16e3b9"
     },
     {
       "path": "docs/past-paper-quiz-workflow.md",
       "purpose": "Past-paper quiz workflow and verification checklist",
       "entrypoint": "",
       "status": "doc",
-      "bytes_normalised": 8551,
-      "sha256": "6cad892742acc8c3a024149259be5afc88c21e4264b56d4f03f6b1d454ce6651"
+      "bytes_normalised": 9488,
+      "sha256": "340269302cf58582767511c21f6697089b823a3aded47d6c648426993647c3ec"
     },
     {
       "path": "docs/report-rules.md",

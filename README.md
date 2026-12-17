@@ -63,12 +63,13 @@ Copy `templates/quiz/EXAM_Quiz_Template.html`, edit `QUIZ_CONFIG` and `QUESTIONS
 - Verify the answer key against the handouts, never the circled/highlighted marks alone.
 - The tested fact itself must also be in the cited handout. A key that is true in general but absent from the handout is not enough — re-source the item or drop and replace it from the same topic. Never explain around a gap.
 - Image-only PDFs need careful visual/OCR reading. Never guess clipped question numbers, missing text, or figure data; drop an item that depends on something unreadable.
+- Past-paper photos pasted into chat are not files on disk: materialise them first, map each page to its period/page/item range, and give inventory workers readable image paths. Before the independent fact-check, run the quiz evidence audit against the payload, audit record, and cited handout text.
 - Balance the total by handout/topic, not by period. Equal-by-handout naturally gives a period with two handouts more items than a one-handout period.
 - Keep exam provenance in the payload (`source`/`origin`) for audit; students see only the topic badge.
 - Run a fresh read-only fact-check that requires a handout quote for both the key and the tested fact. Heuristic grounding/key flags are triage only — never rewrite an explanation just to satisfy them.
 - Finish with the delivered-HTML assertions and browser checks, including an all-correct pass under both shuffle modes (N/N, all topics 100%, no “Focus next”, canonical topic order).
 
-See [`docs/past-paper-quiz-workflow.md`](docs/past-paper-quiz-workflow.md) for the full workflow and retrofit steps.
+See [`docs/past-paper-quiz-workflow.md`](docs/past-paper-quiz-workflow.md) for the full workflow and retrofit steps. The `quiz-generator` skill bundles `scripts/extract_chat_images.py` and `scripts/audit_quiz_evidence.py` for inline-image intake and evidence preflight.
 
 ### Exam Q&A PDF
 

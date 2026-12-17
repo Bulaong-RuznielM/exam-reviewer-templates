@@ -62,7 +62,10 @@ claim a build succeeded without evidence.
 For a filled quiz, also run the source-grounding checks in
 `docs/past-paper-quiz-workflow.md`: a fresh read-only verifier quotes the
 handout for both the key and the tested fact; heuristic grounding/key flags
-are triaged against the handout, never auto-applied. Run the bundled
+are triaged against the handout, never auto-applied. Before the verifier, run
+`quiz-generator/scripts/audit_quiz_evidence.py` against the payload, audit, and
+handout text. For past papers pasted into chat, materialise the images first
+with `quiz-generator/scripts/extract_chat_images.py`. Run the bundled
 `quiz-generator/scripts/verify_delivered_quiz.py` on the delivered HTML and
 `browser_check_quiz.js` on the delivered flow (canonical and both-shuffle
 all-correct sweeps, reload/resume, clean console). For a sibling Exam Q&A
